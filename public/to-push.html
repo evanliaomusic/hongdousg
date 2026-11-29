@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HongDou | 红豆 v2.3.10 -->
+<!-- HongDou | 红豆 v2.3.11 -->
 <!-- MULTI-STEP BUILD PLAN (3 PROMPTS) — COMPLETE -->
 <html lang="en">
 <head>
@@ -996,7 +996,7 @@
                     </select>
                 </div>
 
-                <button type="button" id="btn-bridge-script" class="action-button bridge-script-btn" style="display: none;" onclick="copyBridgeUserscript()" title="Copy Tampermonkey Bridge Script (v2.11.3) to clipboard">Script</button>
+                <button type="button" id="btn-bridge-script" class="action-button bridge-script-btn" style="display: none;" onclick="copyBridgeUserscript()" title="Copy Tampermonkey Bridge Script (v2.11.4) to clipboard">Script</button>
                 <div id="bridge-skills-toggle-container" style="display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 5px; background: rgba(0,0,0,0.3); box-sizing: border-box;" title="Include Step 1 Skills screening &amp; active skills in Bridge upgrades (auto-on on Reset, auto-off after initial build to save a prompt)">
                     <span style="font-size: 9px; font-weight: bold; color: #ccc; line-height: 1; white-space: nowrap;">Skills</span>
                     <label class="toggle-switch" style="margin-left: 0;">
@@ -12531,7 +12531,7 @@ RULES:
 // ==UserScript==
 // @name         HongDouSG Bridge
 // @namespace    http://tampermonkey.net/
-// @version      2.11.3
+// @version      2.11.4
 // @description  Dual-transport two-way delta bridge (Python HTTP + HongDou GM Storage Relay), Quick Delete & Send Markdown to Google Docs, Clear/New Chat & Download Markdown toolbar, and finish bell chime for aistudio.google.com, gemini.google.com, claude.ai, and chatgpt.com.
 // @match        https://aistudio.google.com/*
 // @match        https://gemini.google.com/*
@@ -12564,7 +12564,7 @@ RULES:
     'use strict';
     if (window.self !== window.top) return;
 
-    const CLIENT_VERSION = '2.11.3';
+    const CLIENT_VERSION = '2.11.4';
     const STORAGE_KEY = 'ais_pending_gdoc_payload_v1';
     const LAST_PROMPT_STORAGE_KEY = 'tm_sb_last_prompt_v1';
     const BRIDGE_PORT_STORAGE_KEY = 'sb_ais_bridge_port_v1';
@@ -12596,8 +12596,8 @@ RULES:
         bootProvider(createChatGPTHelpers(createBaseDomHelpers()));
     } else if (host === 'docs.google.com') {
         initGoogleDocs();
-    } else if (document.querySelector('meta[name="hongdou-studio-bridge"][content="enabled"]')) {
-        initHongDouHostRelay();
+    } else {
+        bootHongDouHostRelay();
     }
 
     function bootProvider(helpers) {
@@ -12607,7 +12607,72 @@ RULES:
         initStudioBridge(helpers);
     }
 
+    function bootHongDouHostRelay() {
+        let activeCleanup = null;
+        let activeRootEl = null;
+        let waitTimer = null;
+        let docObs = null;
+
+        const hasBridgeMeta = () => Boolean(document.querySelector('meta[name="hongdou-studio-bridge"][content="enabled"]'));
+        const isHostDocumentReady = () => hasBridgeMeta() && document.readyState !== 'loading';
+
+        const stopActiveRelay = () => {
+            if (!activeCleanup) return;
+            try { activeCleanup(); } catch (_) {}
+            activeCleanup = null;
+            activeRootEl = null;
+        };
+
+        const tryStartOrRestart = () => {
+            if (!isHostDocumentReady()) return false;
+            const curRoot = document.documentElement;
+            if (activeCleanup && activeRootEl === curRoot && curRoot?.dataset?.hdBridgeVersion === CLIENT_VERSION) {
+                return true;
+            }
+            stopActiveRelay();
+            activeRootEl = curRoot;
+            activeCleanup = initHongDouHostRelay();
+            return true;
+        };
+
+        const scheduleWaitPoll = () => {
+            if (waitTimer) return;
+            const startedAt = Date.now();
+            waitTimer = setInterval(() => {
+                if (tryStartOrRestart() || (Date.now() - startedAt) > 20000) {
+                    clearInterval(waitTimer);
+                    waitTimer = null;
+                }
+            }, 50);
+        };
+
+        tryStartOrRestart();
+
+        docObs = new MutationObserver(() => {
+            const curRoot = document.documentElement;
+            if (activeCleanup && (curRoot !== activeRootEl || curRoot?.dataset?.hdBridgeVersion !== CLIENT_VERSION)) {
+                stopActiveRelay();
+            }
+            if (tryStartOrRestart()) return;
+            if (hasBridgeMeta() || document.readyState === 'loading') {
+                scheduleWaitPoll();
+            }
+        });
+        docObs.observe(document, { childList: true, subtree: false });
+        if (document.head) {
+            docObs.observe(document.head, { childList: true, subtree: false });
+        }
+
+        setTimeout(() => {
+            if (!activeCleanup && !hasBridgeMeta() && docObs) {
+                docObs.disconnect();
+                docObs = null;
+            }
+        }, 25000);
+    }
+
     function initHongDouHostRelay() {
+        let disposed = false;
         const hostId = (crypto && crypto.randomUUID)
             ? crypto.randomUUID()
             : ('hd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8));
@@ -12616,10 +12681,12 @@ RULES:
         let lastTabsSig = '', lastStateSig = '', lastResSig = '', lastExpSig = '', currentActiveTabId = null;
 
         function postToPage(action, payload) {
+            if (disposed) return;
             window.postMessage({ source: 'hongdou-bridge-tm', action, version: CLIENT_VERSION, ...payload }, '*');
         }
 
         async function writeHostHeartbeat() {
+            if (disposed) return;
             try { await GM_setValue(HD_KEYS.HOST_HB, { hostId, ts: Date.now(), url: location.href }); } catch (_) {}
         }
 
@@ -12634,6 +12701,7 @@ RULES:
         }
 
         async function scanAndEmit(forceEmit = false) {
+            if (disposed) return;
             const now = Date.now();
             const keys = await listKeys();
             const activeRec = await GM_getValue(HD_KEYS.ACTIVE_TAB, null);
@@ -12751,10 +12819,12 @@ RULES:
 
         let msgQueue = Promise.resolve();
         window.addEventListener('message', (e) => {
+            if (disposed) return;
             const sameWin = e.source === window || (typeof unsafeWindow !== 'undefined' && e.source === unsafeWindow);
             if (!sameWin || !e.data || e.data.source !== 'hongdou-bridge-host') return;
             const msg = e.data;
             msgQueue = msgQueue.then(async () => {
+                if (disposed) return;
                 if (msg.action === 'HOST_PING') {
                     await writeHostHeartbeat();
                     postToPage('TM_PONG', { version: CLIENT_VERSION });
@@ -12789,6 +12859,7 @@ RULES:
         if (typeof GM_addValueChangeListener === 'function') {
             try {
                 GM_addValueChangeListener(HD_KEYS.ACTIVE_TAB, (_k, _o, nv) => {
+                    if (disposed) return;
                     if (nv && nv.tab_id) ensureTabValueListeners(nv.tab_id);
                     scanAndEmit(false);
                 });
@@ -12796,16 +12867,21 @@ RULES:
                 console.warn('[HongDou Bridge Relay] Active tab listener error:', err);
             }
         }
-        window.addEventListener('focus', () => { writeHostHeartbeat(); scanAndEmit(false); });
+        window.addEventListener('focus', () => { if (!disposed) { writeHostHeartbeat(); scanAndEmit(false); } });
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') { writeHostHeartbeat(); scanAndEmit(false); }
+            if (!disposed && document.visibilityState === 'visible') { writeHostHeartbeat(); scanAndEmit(false); }
         });
 
         writeHostHeartbeat();
         postToPage('TM_READY', { version: CLIENT_VERSION });
         scanAndEmit(true);
-        setInterval(writeHostHeartbeat, 1500);
-        setInterval(() => scanAndEmit(false), 450);
+        const hbInterval = setInterval(writeHostHeartbeat, 1500);
+        const scanInterval = setInterval(() => scanAndEmit(false), 450);
+        return () => {
+            disposed = true;
+            clearInterval(hbInterval);
+            clearInterval(scanInterval);
+        };
     }
 
     async function resolveAttachmentBlob(att, activePort, gmRequestFn) {
@@ -14902,7 +14978,7 @@ RULES:
 })();
 </script>
 <script id="block-bridge-host">
-    const BRIDGE_MIN_TM_VERSION = '2.11.3';
+    const BRIDGE_MIN_TM_VERSION = '2.11.4';
 
     const HONGDOU_TAMPERMONKEY_SCRIPT = (document.getElementById('hongdou-tm-userscript-tpl')?.textContent || '').trim();
 

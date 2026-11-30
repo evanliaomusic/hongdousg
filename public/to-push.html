@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HongDou | 红豆 v2.3.15 -->
+<!-- HongDou | 红豆 v2.3.16 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -536,8 +536,59 @@
         .asset-thumbnail { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.05); cursor: pointer; transition: all 0.2s; position: relative; user-select: none; text-align: center; border: 1px solid transparent; box-sizing: border-box; }
         .asset-thumbnail:hover { background-color: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); }
         .asset-thumbnail.active { background-color: rgba(74, 125, 255, 0.2); border-color: var(--primary-color); }
-        .asset-thumbnail .icon { font-size: 32px; margin-bottom: 8px; pointer-events: none; }
+        .asset-thumbnail .icon { font-size: 32px; margin-bottom: 8px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
         .asset-thumbnail .name { font-size: 12px; color: var(--text-color); width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+        .asset-thumbnail.folder-kb { background-color: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.42); }
+        .asset-thumbnail.folder-kb:hover { background-color: rgba(16, 185, 129, 0.24); border-color: rgba(52, 211, 153, 0.72); }
+        .asset-thumbnail.folder-kb .icon { color: #34d399; }
+        .asset-thumbnail.folder-kb .name { color: #a7f3d0; font-weight: 600; }
+        .asset-thumbnail.folder-assets { background-color: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.45); }
+        .asset-thumbnail.folder-assets:hover { background-color: rgba(168, 85, 247, 0.25); border-color: rgba(192, 132, 252, 0.75); }
+        .asset-thumbnail.folder-assets .icon { color: #c084fc; }
+        .asset-thumbnail.folder-assets .name { color: #e9d5ff; font-weight: 600; }
+        .drive-asset-badge { position: absolute; top: 5px; left: 5px; padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 700; letter-spacing: 0.04em; background: rgba(147, 51, 234, 0.85); color: #f3e8ff; pointer-events: none; }
+        #drive-asset-modal {
+            display: none; position: fixed; inset: 0; z-index: 10070;
+            background: rgba(9, 9, 11, 0.72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+            justify-content: center; align-items: center; padding: 16px;
+        }
+        #drive-asset-modal.open { display: flex; }
+        .drive-modal-card {
+            width: min(460px, 94vw); background: #18181b; color: #f4f4f5;
+            border: 1px solid #27272a; border-radius: 16px; padding: 22px;
+            display: flex; flex-direction: column; gap: 14px;
+            box-shadow: 0 24px 54px rgba(0, 0, 0, 0.68);
+        }
+        .drive-modal-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #c084fc; }
+        .drive-modal-notice {
+            padding: 9px 12px; border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid #27272a;
+            font-size: 11.5px; line-height: 1.45; color: #a1a1aa;
+        }
+        .drive-modal-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .drive-modal-field label { margin: 0; font-size: 11.5px; font-weight: 600; color: #e4e4e7; display: flex; justify-content: space-between; align-items: center; }
+        .drive-modal-field input {
+            width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 8px;
+            background: #09090b; border: 1px solid #3f3f46; color: #f4f4f5; font-size: 13px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .drive-modal-field input:focus { outline: none; border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25); }
+        .drive-modal-status { font-size: 11px; color: #94a3b8; min-height: 16px; }
+        .drive-modal-status.ok { color: #34d399; }
+        .drive-modal-status.err { color: #fca5a5; }
+        .drive-modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+        .drive-modal-btn {
+            height: 36px; padding: 0 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+            border: 1px solid #3f3f46; background: #27272a; color: #f4f4f5; cursor: pointer;
+            transition: all 0.15s ease-out; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .drive-modal-btn:hover { background: #3f3f46; }
+        .drive-modal-btn:active { transform: scale(0.95); }
+        .drive-modal-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.45); }
+        .drive-modal-btn.drive { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.5); color: #e9d5ff; }
+        .drive-modal-btn.drive:hover { background: rgba(168, 85, 247, 0.28); color: #ffffff; }
+        .drive-modal-btn.ok { background: #9333ea; border-color: #a855f7; color: #ffffff; }
+        .drive-modal-btn.ok:hover { background: #a855f7; }
         .item-actions { display: none; position: absolute; top: -5px; right: -5px; background: var(--panel-bg); border-radius: 10px; padding: 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); z-index: 10; border: 1px solid var(--border-color); }
         .asset-thumbnail:hover .item-actions { display: flex; align-items: center; }
         .asset-thumbnail.up-button { background-color: rgba(0,0,0,0.2); }
@@ -1165,7 +1216,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; margin-bottom: 5px;">
         <label style="font-size: 11px; text-transform: uppercase; color: var(--text-color); opacity: 0.6; letter-spacing: 1px; margin: 0; white-space: nowrap;">App Panels</label>
         <div style="display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;">
-            <button type="button" id="btn-open-kb" class="import-mini-btn" style="border-color: rgba(243, 156, 18, 0.55); background: rgba(243, 156, 18, 0.18); color: #fde68a;" onclick="openKnowledgebase()" title="Open Knowledgebase folder (shared context across Manual, Bridge &amp; Gemini modes)">KB</button>
+            <button type="button" id="btn-open-kb" class="import-mini-btn" style="border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.18); color: #a7f3d0;" onclick="openKnowledgebase()" title="Open Knowledgebase folder (shared context across Manual, Bridge &amp; Gemini modes)">KB</button>
             <button type="button" id="import-html-btn" class="import-mini-btn" onclick="importHtmlWebsite()" title="Import full HTML website from clipboard, .html, or .zip file into a new Assets folder">Import HTML</button>
         </div>
         <input type="file" id="import-html-file-input" accept=".html,.htm,.zip,text/html,application/zip,application/x-zip-compressed" style="display: none;" onchange="handleImportHtmlFileSelect(event)">
@@ -1211,12 +1262,12 @@
                         </label>
                         <span id="asset-source-local-label" style="color: var(--text-color); opacity: 0.6; cursor: pointer; user-select: none;" onclick="setAssetSourceMode('local')">Local Folder</span>
                     </div>
-                    <button type="button" id="btn-panel-kb" class="import-mini-btn" style="border-color: rgba(243, 156, 18, 0.55); background: rgba(243, 156, 18, 0.2); color: #fde68a;" onclick="openKnowledgebase()" title="Open Knowledgebase folder (applies to Manual, Bridge &amp; Gemini modes)">Knowledgebase</button>
+                    <button type="button" id="btn-panel-kb" class="import-mini-btn" style="border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.2); color: #a7f3d0;" onclick="openKnowledgebase()" title="Open Knowledgebase folder (applies to Manual, Bridge &amp; Gemini modes)">Knowledgebase</button>
                 </div>
                 <div class="panel-header-actions" id="db-asset-actions">
                     <button id="bulk-select-button" class="action-button" style="padding: 6px 12px; font-size: 13px; background-color: #6c757d;" onclick="toggleBulkSelectionMode()">Select</button>
                     <button id="bulk-delete-button" class="action-button" style="padding: 6px 12px; font-size: 13px; background-color: #dc3545; display: none;" onclick="executeBulkDelete()">Delete</button>
-                    <button id="upload-asset-button" class="action-button" style="padding: 6px 12px; font-size: 13px; background-color: #28a745;" onclick="document.getElementById('asset-file-input').click()">Upload</button>
+                    <button id="upload-asset-button" class="action-button" style="padding: 6px 12px; font-size: 13px; background-color: #28a745;" onclick="triggerAssetUploadOrDrive()">Upload</button>
                     <input type="file" id="asset-file-input" style="display: none;" multiple onchange="handleAssetUpload(event)">
                     <button id="new-folder-button" class="action-button" style="padding: 6px 12px; font-size: 13px; background-color: var(--primary-color);" data-translate-key="newFolderButton">New Folder</button>
                 </div>
@@ -1668,6 +1719,42 @@
             <button type="button" class="design-modal-btn" onclick="resolveDesignUnsavedModal('cancel')">Keep Editing</button>
             <button type="button" class="design-modal-btn discard" onclick="resolveDesignUnsavedModal('discard')">Discard &amp; Revert</button>
             <button type="button" class="design-modal-btn save" onclick="resolveDesignUnsavedModal('save')">Save &amp; Push</button>
+        </div>
+    </div>
+</div>
+
+<div id="drive-asset-modal" onclick="if (event.target === this) cancelDriveAssetModal()">
+    <div class="drive-modal-card" role="dialog" aria-modal="true" aria-labelledby="drive-asset-modal-title">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <span class="drive-modal-eyebrow" id="drive-asset-eyebrow">ASSETS · GOOGLE DRIVE LINK</span>
+                <h3 id="drive-asset-modal-title" style="margin: 0; font-size: 16px; font-weight: 700; color: #f4f4f5;">Add Google Drive Asset</h3>
+            </div>
+            <button type="button" onclick="cancelDriveAssetModal()" style="background: none; border: none; color: #a1a1aa; font-size: 18px; cursor: pointer; padding: 2px 6px;" title="Close">✕</button>
+        </div>
+        <div class="drive-modal-notice">
+            Upload your image, video, or PDF to Google Drive, set sharing to <strong>Anyone with the link</strong>, and paste the link below so the AI can embed or open it in your app.
+        </div>
+        <div class="drive-modal-field">
+            <label for="drive-asset-name-input">
+                <span>Asset Filename</span>
+                <span id="drive-asset-kind-badge" style="font-size: 10px; font-weight: 700; color: #c084fc; text-transform: uppercase;">FILE</span>
+            </label>
+            <input type="text" id="drive-asset-name-input" placeholder="e.g. diagram.png, demo.mp4, or worksheet.pdf" oninput="updateDriveAssetModalPreview()">
+        </div>
+        <div class="drive-modal-field">
+            <label for="drive-asset-url-input">
+                <span>Google Drive Share Link</span>
+            </label>
+            <input type="url" id="drive-asset-url-input" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" oninput="updateDriveAssetModalPreview()">
+            <div id="drive-asset-modal-status" class="drive-modal-status">Paste a Google Drive share link to link this asset.</div>
+        </div>
+        <div class="drive-modal-actions">
+            <button type="button" class="drive-modal-btn drive" onclick="openGoogleDriveTab()">Open Google Drive ↗</button>
+            <div style="display: inline-flex; gap: 8px;">
+                <button type="button" class="drive-modal-btn" onclick="cancelDriveAssetModal()">Cancel</button>
+                <button type="button" class="drive-modal-btn ok" id="drive-asset-ok-btn" onclick="confirmDriveAssetModal()">OK</button>
+            </div>
         </div>
     </div>
 </div>
@@ -2494,25 +2581,60 @@
         return (current && current.type === 'folder') ? current : null;
     }
 
+    function isKnowledgebaseFolderName(name) {
+        return String(name || '').trim().toLowerCase() === 'knowledgebase';
+    }
+
+    function isAssetsFolderName(name) {
+        return String(name || '').trim().toLowerCase() === 'assets';
+    }
+
+    function isInsideAssetsFolder(folderId = activeFolderId) {
+        let curId = folderId;
+        while (curId) {
+            const item = findItem(curId);
+            if (!item) break;
+            if (item.type === 'folder' && isAssetsFolderName(item.name)) return true;
+            const parent = findParent(curId);
+            curId = parent ? parent.id : null;
+        }
+        return false;
+    }
+
+    function isLocalInsideAssetsFolder() {
+        return Array.isArray(localDirStack) && localDirStack.some(s => isAssetsFolderName(s.name));
+    }
+
     function ensureKnowledgebaseFolder(skipSave = false) {
-        const recursiveEnsure = (items) => {
-            if (!items) return;
-            const arr = Array.isArray(items) ? items : Object.values(items);
-            arr.forEach(item => {
-                if (item.type === 'folder') {
-                    if (!item.children) item.children = [];
-                    const isKb = item.name.toLowerCase() === 'knowledgebase';
-                    let kbFolder = item.children.find(child => child.type === 'folder' && child.name.toLowerCase() === 'knowledgebase');
-                    if (!kbFolder && !isKb) {
-                        kbFolder = { id: `f-kb-${Date.now()}-${Math.random()}`, type: 'folder', name: 'knowledgebase', children: [] };
-                        item.children.unshift(kbFolder);
-                    }
-                    recursiveEnsure(item.children);
-                }
-            });
-        };
-        recursiveEnsure(versionData);
-        if (!skipSave) saveVersionsToStorage();
+        const arr = Array.isArray(versionData) ? versionData : Object.values(versionData || {});
+        let mutated = false;
+        arr.forEach(item => {
+            if (!item || item.type !== 'folder') return;
+            const lowerName = String(item.name || '').trim().toLowerCase();
+            if (lowerName === 'knowledgebase' || lowerName === 'assets') return;
+            if (!Array.isArray(item.children)) item.children = item.children ? Object.values(item.children) : [];
+            const hasAssets = item.children.some(child => child && child.type === 'folder' && isAssetsFolderName(child.name));
+            if (!hasAssets) {
+                item.children.unshift({
+                    id: `f-assets-${Date.now()}-${Math.random()}`,
+                    type: 'folder',
+                    name: 'assets',
+                    children: []
+                });
+                mutated = true;
+            }
+            const hasKb = item.children.some(child => child && child.type === 'folder' && isKnowledgebaseFolderName(child.name));
+            if (!hasKb) {
+                item.children.unshift({
+                    id: `f-kb-${Date.now()}-${Math.random()}`,
+                    type: 'folder',
+                    name: 'knowledgebase',
+                    children: []
+                });
+                mutated = true;
+            }
+        });
+        if (mutated && !skipSave) saveVersionsToStorage();
     }
 
     async function getKnowledgebaseContentParts(isDeepSeek = false) {
@@ -2642,8 +2764,9 @@
 
         const addAssetsToZip = async (folderItems, currentPath) => {
             for (const child of folderItems) {
-                if (child.name.toLowerCase() === 'knowledgebase') continue; // Skip knowledgebase in export
+                if (isKnowledgebaseFolderName(child.name)) continue; // Skip knowledgebase in export
                 if (child.type === 'asset') {
+                    if (child.assetKind === 'drive-link') continue; // External Google Drive URLs stay linked via URL
                     const data = await getAssetData(child.id);
                     if (!data) continue;
                     let base64Data = data;
@@ -2683,10 +2806,330 @@
             file: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
             html: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
             image: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+            video: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>',
+            pdf: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h3"/></svg>',
+            audio: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
             binary: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>'
         };
         return icons[kind] || icons.file;
     }
+
+    const DRIVE_ASSETS_LOCAL_FILENAME = '.hongdou_drive_assets.json';
+    let driveModalState = {
+        queue: [],
+        totalCount: 0,
+        targetFolderId: null,
+        localDirHandle: null,
+        editingAssetId: null
+    };
+
+    function parseGoogleDriveLink(rawUrl) {
+        const url = String(rawUrl || '').trim();
+        if (!url) return { valid: false, isDrive: false, fileId: '', docKind: '', normalizedUrl: '' };
+        let withProto = url;
+        if (!/^https?:\/\//i.test(withProto) && /^(drive|docs)\.google\.com/i.test(withProto)) {
+            withProto = 'https://' + withProto;
+        }
+        try {
+            const parsed = new URL(withProto);
+            if (!['http:', 'https:'].includes(parsed.protocol)) return { valid: false, isDrive: false, fileId: '', docKind: '', normalizedUrl: '' };
+        } catch (e) {
+            return { valid: false, isDrive: false, fileId: '', docKind: '', normalizedUrl: '' };
+        }
+
+        const docMatch = withProto.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/i);
+        if (docMatch) {
+            return {
+                valid: true,
+                isDrive: true,
+                fileId: docMatch[2],
+                docKind: docMatch[1].toLowerCase(),
+                normalizedUrl: withProto
+            };
+        }
+
+        const fileMatch = withProto.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i)
+            || withProto.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*\bid=([a-zA-Z0-9_-]+)/i)
+            || withProto.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/i);
+        if (fileMatch) {
+            return {
+                valid: true,
+                isDrive: true,
+                fileId: fileMatch[1],
+                docKind: 'file',
+                normalizedUrl: withProto
+            };
+        }
+
+        return { valid: true, isDrive: false, fileId: '', docKind: '', normalizedUrl: withProto };
+    }
+
+    function inferAssetMediaType(name, mimeType = '') {
+        const lower = String(name || '').toLowerCase();
+        const mime = String(mimeType || '').toLowerCase();
+        if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico)$/i.test(lower)) return 'image';
+        if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv|avi|mkv)$/i.test(lower)) return 'video';
+        if (mime === 'application/pdf' || /\.pdf$/i.test(lower)) return 'pdf';
+        if (mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(lower)) return 'audio';
+        return 'file';
+    }
+
+    function buildDriveAssetUrls(parsedLink, mediaType) {
+        if (!parsedLink || !parsedLink.valid) return {};
+        const id = parsedLink.fileId;
+        if (parsedLink.isDrive && id && parsedLink.docKind === 'file') {
+            return {
+                driveFileId: id,
+                driveUrl: parsedLink.normalizedUrl,
+                viewUrl: `https://drive.google.com/file/d/${id}/view`,
+                previewUrl: `https://drive.google.com/file/d/${id}/preview`,
+                imageUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1200`,
+                imageFallbackUrl: `https://lh3.googleusercontent.com/d/${id}=w1200`,
+                downloadUrl: `https://drive.google.com/uc?export=download&id=${id}`,
+                embedUrl: mediaType === 'image' ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200` : `https://drive.google.com/file/d/${id}/preview`
+            };
+        }
+        if (parsedLink.isDrive && id && parsedLink.docKind) {
+            return {
+                driveFileId: id,
+                driveUrl: parsedLink.normalizedUrl,
+                viewUrl: parsedLink.normalizedUrl,
+                previewUrl: `https://docs.google.com/${parsedLink.docKind}/d/${id}/preview`,
+                embedUrl: `https://docs.google.com/${parsedLink.docKind}/d/${id}/preview`
+            };
+        }
+        return {
+            driveFileId: '',
+            driveUrl: parsedLink.normalizedUrl,
+            viewUrl: parsedLink.normalizedUrl,
+            previewUrl: parsedLink.normalizedUrl,
+            embedUrl: parsedLink.normalizedUrl
+        };
+    }
+
+    function openGoogleDriveTab() {
+        window.open('https://drive.google.com/drive/my-drive', '_blank', 'noopener,noreferrer');
+    }
+
+    function openDriveAssetModalForFiles(files = [], targetFolderId = null, localDirHandle = null, existingAsset = null) {
+        const list = Array.isArray(files) ? files : Array.from(files || []);
+        driveModalState = {
+            queue: list.length > 0 ? list.map(f => ({ name: f.name, mimeType: f.type || '' })) : [{ name: existingAsset ? existingAsset.name : '', mimeType: existingAsset ? (existingAsset.mimeType || '') : '' }],
+            totalCount: list.length > 0 ? list.length : 1,
+            targetFolderId: targetFolderId || null,
+            localDirHandle: localDirHandle || null,
+            editingAssetId: existingAsset ? existingAsset.id : null,
+            existingDriveUrl: existingAsset ? (existingAsset.driveUrl || existingAsset.viewUrl || '') : ''
+        };
+        renderCurrentDriveAssetModalItem();
+        const modal = document.getElementById('drive-asset-modal');
+        if (modal) modal.classList.add('open');
+        setTimeout(() => {
+            const urlInput = document.getElementById('drive-asset-url-input');
+            const nameInput = document.getElementById('drive-asset-name-input');
+            if (nameInput && !nameInput.value.trim()) nameInput.focus();
+            else if (urlInput) { urlInput.focus(); urlInput.select(); }
+        }, 40);
+    }
+
+    function renderCurrentDriveAssetModalItem() {
+        const cur = driveModalState.queue[0] || { name: '', mimeType: '' };
+        const idx = (driveModalState.totalCount - driveModalState.queue.length) + 1;
+        const eyebrow = document.getElementById('drive-asset-eyebrow');
+        const title = document.getElementById('drive-asset-modal-title');
+        const nameInput = document.getElementById('drive-asset-name-input');
+        const urlInput = document.getElementById('drive-asset-url-input');
+        if (eyebrow) {
+            eyebrow.textContent = driveModalState.totalCount > 1
+                ? `ASSETS · GOOGLE DRIVE LINK (${idx} OF ${driveModalState.totalCount})`
+                : 'ASSETS · GOOGLE DRIVE LINK';
+        }
+        if (title) {
+            title.textContent = driveModalState.editingAssetId ? 'Edit Google Drive Asset' : 'Add Google Drive Asset';
+        }
+        if (nameInput) nameInput.value = cur.name || '';
+        if (urlInput) urlInput.value = driveModalState.existingDriveUrl || '';
+        driveModalState.existingDriveUrl = '';
+        updateDriveAssetModalPreview();
+    }
+
+    function updateDriveAssetModalPreview() {
+        const nameVal = (document.getElementById('drive-asset-name-input')?.value || '').trim();
+        const urlVal = (document.getElementById('drive-asset-url-input')?.value || '').trim();
+        const cur = driveModalState.queue[0] || {};
+        const mediaType = inferAssetMediaType(nameVal, cur.mimeType || '');
+        const badge = document.getElementById('drive-asset-kind-badge');
+        const statusEl = document.getElementById('drive-asset-modal-status');
+        if (badge) badge.textContent = mediaType.toUpperCase();
+        if (!statusEl) return;
+
+        statusEl.classList.remove('ok', 'err');
+        if (!urlVal) {
+            statusEl.textContent = 'Paste a Google Drive share link to link this asset.';
+            return;
+        }
+        const parsed = parseGoogleDriveLink(urlVal);
+        if (!parsed.valid) {
+            statusEl.classList.add('err');
+            statusEl.textContent = 'Please enter a valid Google Drive or https:// link.';
+            return;
+        }
+        statusEl.classList.add('ok');
+        if (parsed.isDrive && parsed.fileId) {
+            const modeLabel = mediaType === 'image' ? 'Image embed ready' : (mediaType === 'pdf' || mediaType === 'video' ? 'Screen preview & open link ready' : 'Google Drive link ready');
+            statusEl.textContent = `✓ Drive ID detected (${parsed.fileId.slice(0, 10)}...) · ${modeLabel}`;
+        } else {
+            statusEl.textContent = '✓ External link ready for AI context.';
+        }
+    }
+
+    function cancelDriveAssetModal() {
+        const modal = document.getElementById('drive-asset-modal');
+        if (modal) modal.classList.remove('open');
+        driveModalState = { queue: [], totalCount: 0, targetFolderId: null, localDirHandle: null, editingAssetId: null };
+    }
+
+    async function readLocalDriveAssetsJson(dirHandle) {
+        if (!dirHandle) return [];
+        try {
+            const fh = await dirHandle.getFileHandle(DRIVE_ASSETS_LOCAL_FILENAME);
+            const f = await fh.getFile();
+            const parsed = JSON.parse(await f.text());
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    async function writeLocalDriveAssetsJson(dirHandle, list) {
+        if (!dirHandle) return false;
+        try {
+            const fh = await dirHandle.getFileHandle(DRIVE_ASSETS_LOCAL_FILENAME, { create: true });
+            const w = await fh.createWritable();
+            await w.write(JSON.stringify(list, null, 2));
+            await w.close();
+            return true;
+        } catch (e) {
+            console.error('Failed to save local Drive assets:', e);
+            return false;
+        }
+    }
+
+    async function confirmDriveAssetModal() {
+        const nameInput = document.getElementById('drive-asset-name-input');
+        const urlInput = document.getElementById('drive-asset-url-input');
+        const statusEl = document.getElementById('drive-asset-modal-status');
+        const cur = driveModalState.queue[0] || {};
+        const rawUrl = (urlInput?.value || '').trim();
+        const parsed = parseGoogleDriveLink(rawUrl);
+
+        if (!parsed.valid) {
+            if (statusEl) {
+                statusEl.classList.remove('ok');
+                statusEl.classList.add('err');
+                statusEl.textContent = 'Please paste a valid Google Drive link before clicking OK.';
+            }
+            if (urlInput) urlInput.focus();
+            return;
+        }
+
+        let assetName = (nameInput?.value || '').trim();
+        if (!assetName) {
+            assetName = parsed.fileId ? `drive-asset-${parsed.fileId.slice(0, 8)}` : `drive-asset-${Date.now()}`;
+        }
+        const mediaType = inferAssetMediaType(assetName, cur.mimeType || '');
+        const urls = buildDriveAssetUrls(parsed, mediaType);
+        const mimeFallback = cur.mimeType || (mediaType === 'image' ? 'image/png' : (mediaType === 'video' ? 'video/mp4' : (mediaType === 'pdf' ? 'application/pdf' : 'text/uri-list')));
+
+        if (assetSourceMode === 'local' && (driveModalState.localDirHandle || localCurrentHandle)) {
+            const targetHandle = driveModalState.localDirHandle || localCurrentHandle;
+            const list = await readLocalDriveAssetsJson(targetHandle);
+            if (driveModalState.editingAssetId) {
+                const idx = list.findIndex(x => x.id === driveModalState.editingAssetId);
+                if (idx > -1) {
+                    list[idx] = { ...list[idx], name: assetName, mimeType: mimeFallback, mediaType, ...urls, timestamp: Date.now() };
+                }
+            } else {
+                let uniqueName = assetName;
+                let n = 2;
+                while (list.some(x => String(x.name || '').toLowerCase() === uniqueName.toLowerCase())) {
+                    const dot = assetName.lastIndexOf('.');
+                    uniqueName = dot > 0 ? `${assetName.slice(0, dot)} (${n})${assetName.slice(dot)}` : `${assetName} (${n})`;
+                    n++;
+                }
+                list.push({
+                    id: `drive-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    type: 'asset',
+                    assetKind: 'drive-link',
+                    name: uniqueName,
+                    mimeType: mimeFallback,
+                    mediaType,
+                    ...urls,
+                    timestamp: Date.now()
+                });
+            }
+            await writeLocalDriveAssetsJson(targetHandle, list);
+            await renderLocalFolderTree();
+        } else {
+            if (driveModalState.editingAssetId) {
+                const existing = findItem(driveModalState.editingAssetId);
+                if (existing) {
+                    existing.name = assetName;
+                    existing.mimeType = mimeFallback;
+                    existing.mediaType = mediaType;
+                    existing.assetKind = 'drive-link';
+                    Object.assign(existing, urls);
+                    existing.timestamp = Date.now();
+                }
+            } else {
+                const destArray = getChildrenOf(driveModalState.targetFolderId);
+                let uniqueName = assetName;
+                let n = 2;
+                while (destArray.some(x => String(x.name || '').toLowerCase() === uniqueName.toLowerCase())) {
+                    const dot = assetName.lastIndexOf('.');
+                    uniqueName = dot > 0 ? `${assetName.slice(0, dot)} (${n})${assetName.slice(dot)}` : `${assetName} (${n})`;
+                    n++;
+                }
+                destArray.push({
+                    id: `drive-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    type: 'asset',
+                    assetKind: 'drive-link',
+                    name: uniqueName,
+                    mimeType: mimeFallback,
+                    mediaType,
+                    ...urls,
+                    timestamp: Date.now()
+                });
+            }
+            saveVersionsToStorage(50);
+            renderVersionsTree();
+        }
+
+        if (typeof showStudioToast === 'function') {
+            showStudioToast(`Linked "${assetName}" (${mediaType}) from Google Drive`, 'ok', 2800);
+        }
+
+        driveModalState.queue.shift();
+        if (driveModalState.queue.length > 0) {
+            renderCurrentDriveAssetModalItem();
+            setTimeout(() => document.getElementById('drive-asset-url-input')?.focus(), 30);
+        } else {
+            cancelDriveAssetModal();
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('drive-asset-modal');
+        if (!modal || !modal.classList.contains('open')) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            cancelDriveAssetModal();
+        } else if (e.key === 'Enter' && (e.target?.id === 'drive-asset-url-input' || e.target?.id === 'drive-asset-name-input')) {
+            e.preventDefault();
+            confirmDriveAssetModal();
+        }
+    });
     function findItem(id, items = versionData) {
         const arr = Array.isArray(items) ? items : Object.values(items || {});
         for (const item of arr) {
@@ -2954,9 +3397,23 @@
         }
     }
 
+    function triggerAssetUploadOrDrive() {
+        if (isInsideAssetsFolder(activeFolderId)) {
+            openDriveAssetModalForFiles([], activeFolderId);
+            return;
+        }
+        const inp = document.getElementById('asset-file-input');
+        if (inp) inp.click();
+    }
+
     async function handleAssetUpload(event) {
         const files = Array.from(event.target.files);
         if (!files.length) return;
+        if (isInsideAssetsFolder(activeFolderId)) {
+            event.target.value = '';
+            openDriveAssetModalForFiles(files, activeFolderId);
+            return;
+        }
         let destArray = getChildrenOf(activeFolderId);
         await processFilesForUpload(files, destArray);
         event.target.value = '';
@@ -3019,6 +3476,19 @@
         const container = document.getElementById('versions-list-container');
         container.innerHTML = '';
 
+        const uploadBtn = document.getElementById('upload-asset-button');
+        if (uploadBtn) {
+            if (isInsideAssetsFolder(activeFolderId)) {
+                uploadBtn.textContent = '+ Drive Link';
+                uploadBtn.style.backgroundColor = '#9333ea';
+                uploadBtn.title = 'Add a Google Drive asset link to this assets folder';
+            } else {
+                uploadBtn.textContent = 'Upload';
+                uploadBtn.style.backgroundColor = '#28a745';
+                uploadBtn.title = 'Upload files';
+            }
+        }
+
         let currentItems = getChildrenOf(activeFolderId);
 
         if (activeFolderId) {
@@ -3078,10 +3548,36 @@
             iconDiv.className = 'icon';
             if (item.type === 'folder') {
                 iconDiv.innerHTML = getAssetIconSvg('folder');
+                if (isKnowledgebaseFolderName(item.name)) thumb.classList.add('folder-kb');
+                else if (isAssetsFolderName(item.name)) thumb.classList.add('folder-assets');
             } else if (item.type === 'version') {
                 iconDiv.innerHTML = getAssetIconSvg('file');
             } else if (item.type === 'asset') {
-                if (item.mimeType && item.mimeType.startsWith('image/')) {
+                if (item.assetKind === 'drive-link') {
+                    const driveBadge = document.createElement('span');
+                    driveBadge.className = 'drive-asset-badge';
+                    driveBadge.textContent = 'DRIVE';
+                    thumb.appendChild(driveBadge);
+                    const mType = item.mediaType || inferAssetMediaType(item.name, item.mimeType || '');
+                    if (mType === 'image' && item.imageUrl) {
+                        const img = document.createElement('img');
+                        img.src = item.imageUrl;
+                        img.referrerPolicy = 'no-referrer';
+                        img.style.cssText = 'width:32px;height:32px;object-fit:cover;border-radius:4px;';
+                        img.onerror = () => {
+                            if (!img.dataset.fb && item.imageFallbackUrl) {
+                                img.dataset.fb = '1';
+                                img.src = item.imageFallbackUrl;
+                            } else {
+                                iconDiv.innerHTML = getAssetIconSvg('image');
+                            }
+                        };
+                        iconDiv.appendChild(img);
+                    } else {
+                        iconDiv.style.color = '#c084fc';
+                        iconDiv.innerHTML = getAssetIconSvg(mType);
+                    }
+                } else if (item.mimeType && item.mimeType.startsWith('image/')) {
                     const img = document.createElement('img');
                     getAssetData(item.id).then(data => { if(data) img.src = data; });
                     img.style.width = '32px';
@@ -3138,15 +3634,19 @@
                     renderVersionsTree();
                     broadcastChange();
                 } else if (item.type === 'asset') {
-                    getAssetData(item.id).then(data => {
-                        if (data) {
-                            navigator.clipboard.writeText(data).then(() => {
-                                alert(`Asset Data URI copied to clipboard!`);
-                            });
-                        } else {
-                            alert("Asset data not found locally. It may have been uploaded on another device.");
-                        }
-                    });
+                    if (item.assetKind === 'drive-link') {
+                        openDriveAssetModalForFiles([], activeFolderId, null, item);
+                    } else {
+                        getAssetData(item.id).then(data => {
+                            if (data) {
+                                navigator.clipboard.writeText(data).then(() => {
+                                    if (typeof showStudioToast === 'function') showStudioToast('Asset Data URI copied to clipboard!', 'ok');
+                                });
+                            } else {
+                                if (typeof showStudioToast === 'function') showStudioToast('Asset data not found locally.', 'warn');
+                            }
+                        });
+                    }
                 }
             });
 
@@ -3328,9 +3828,12 @@
             if (!items) return;
             const arr = Array.isArray(items) ? items : Object.values(items);
             arr.forEach(item => {
-                if (item.name.toLowerCase() === 'knowledgebase') return;
-                if (item.type === 'asset') assets.push(item);
-                else if (item.type === 'folder') collectAssets(item.children);
+                if (isKnowledgebaseFolderName(item.name)) return;
+                if (item.type === 'asset') {
+                    if (item.assetKind !== 'drive-link') assets.push(item);
+                } else if (item.type === 'folder') {
+                    collectAssets(item.children);
+                }
             });
         }
         const rootItems = contextFolderId ? (findItem(contextFolderId)?.children || []) : versionData;
@@ -3377,12 +3880,27 @@
         versionsPanel.addEventListener('drop', async (e) => {
             if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
                 e.preventDefault(); e.stopPropagation(); versionsPanel.classList.remove('drag-over-container');
+                const files = Array.from(e.dataTransfer.files);
+                const closestThumb = e.target.closest('.asset-thumbnail');
+
                 if (assetSourceMode === 'local') {
                     if (!localCurrentHandle) {
-                        alert("Please select a local folder first before dropping files.");
+                        if (typeof showStudioToast === 'function') showStudioToast('Please select a local folder first before dropping files.', 'warn');
                         return;
                     }
-                    for (const file of e.dataTransfer.files) {
+                    let targetLocalHandle = localCurrentHandle;
+                    let droppedOnAssets = isLocalInsideAssetsFolder();
+                    if (closestThumb && closestThumb.dataset.localFolderName && isAssetsFolderName(closestThumb.dataset.localFolderName)) {
+                        try {
+                            targetLocalHandle = await localCurrentHandle.getDirectoryHandle(closestThumb.dataset.localFolderName, { create: true });
+                            droppedOnAssets = true;
+                        } catch (err) {}
+                    }
+                    if (droppedOnAssets) {
+                        openDriveAssetModalForFiles(files, null, targetLocalHandle);
+                        return;
+                    }
+                    for (const file of files) {
                         try {
                             const fileHandle = await localCurrentHandle.getFileHandle(file.name, { create: true });
                             const writable = await fileHandle.createWritable();
@@ -3396,19 +3914,25 @@
                     updatePreview();
                     return;
                 }
+
+                let targetFolderId = activeFolderId;
                 let destArray = getChildrenOf(activeFolderId);
-                const closestThumb = e.target.closest('.asset-thumbnail');
-                if (closestThumb) {
+                if (closestThumb && closestThumb.dataset.id) {
                     const item = findItem(closestThumb.dataset.id);
                     if (item && item.type === 'folder') {
                         if (!item.children) item.children = [];
                         destArray = item.children;
+                        targetFolderId = item.id;
                     } else if (item) {
                         const parent = findParent(item.id);
                         destArray = parent ? parent.children : versionData;
+                        targetFolderId = parent ? parent.id : null;
                     }
                 }
-                const files = Array.from(e.dataTransfer.files);
+                if (isInsideAssetsFolder(targetFolderId)) {
+                    openDriveAssetModalForFiles(files, targetFolderId);
+                    return;
+                }
                 await processFilesForUpload(files, destArray);
             }
         }, true);
@@ -4372,24 +4896,62 @@
         }
     }
 
+    function formatDriveAssetsContextBlock(driveAssets) {
+        if (!Array.isArray(driveAssets) || driveAssets.length === 0) return '';
+        const lines = [
+            '',
+            '**GOOGLE DRIVE ASSETS (INSIDE `assets/` FOLDER):**',
+            'Use these exact external Google Drive URLs directly in HTML/JS (do NOT replace them with relative filenames):'
+        ];
+        driveAssets.forEach(item => {
+            const mType = item.mediaType || inferAssetMediaType(item.name, item.mimeType || '');
+            lines.push(`- ${item.name} (type: ${mType})`);
+            if (mType === 'image') {
+                if (item.imageUrl) lines.push(`  • <img src="..."> URL (include referrerpolicy="no-referrer"): ${item.imageUrl}`);
+                if (item.imageFallbackUrl) lines.push(`  • Fallback onerror URL: ${item.imageFallbackUrl}`);
+                if (item.viewUrl) lines.push(`  • Drive View Link: ${item.viewUrl}`);
+            } else if (mType === 'pdf' || mType === 'video') {
+                if (item.previewUrl) lines.push(`  • Inline Screen Embed (<iframe src="..." allow="autoplay">): ${item.previewUrl}`);
+                if (item.viewUrl) lines.push(`  • Open in New Tab Link (<a href="..." target="_blank" rel="noopener noreferrer">): ${item.viewUrl}`);
+            } else if (mType === 'audio') {
+                if (item.previewUrl) lines.push(`  • Inline Player Embed (<iframe src="..." allow="autoplay">): ${item.previewUrl}`);
+                if (item.downloadUrl) lines.push(`  • Direct Media Stream / Download URL: ${item.downloadUrl}`);
+                if (item.viewUrl) lines.push(`  • Drive View Link: ${item.viewUrl}`);
+            } else {
+                if (item.viewUrl || item.driveUrl) lines.push(`  • Open Link: ${item.viewUrl || item.driveUrl}`);
+                if (item.previewUrl) lines.push(`  • Inline Embed (<iframe src="...">): ${item.previewUrl}`);
+                if (item.imageUrl) lines.push(`  • If Image (<img src="..." referrerpolicy="no-referrer">): ${item.imageUrl}`);
+            }
+        });
+        return lines.join('\n') + '\n';
+    }
+
     function getGlobalProjectContextStr() {
         if (assetSourceMode === 'local' && localRootHandle) {
             const struct = cachedLocalStructureStr || `${localRootHandle.name}/\n  - ${currentLocalFileName || 'index.html'} (Active Document)\n`;
-            return `\n\n**PROJECT ASSETS CONTEXT:**\nProject File Structure:\n${struct}\n\nNote: You MUST use the asset filenames exactly as listed, WITHOUT any folder paths (e.g. use <img src="image.jpg">, NEVER <img src="folder/image.jpg">). The preview engine and ZIP exporter will automatically resolve them at the root level. DO NOT use Data URIs for these files in the code.\n`;
+            const driveBlock = formatDriveAssetsContextBlock(window._cachedLocalDriveAssets || []);
+            return `\n\n**PROJECT ASSETS CONTEXT:**\nProject File Structure:\n${struct}${driveBlock}\nNote: For local uploaded files, use the exact filenames WITHOUT folder paths (e.g. <img src="image.jpg">). For Google Drive assets listed under \`assets/\`, use the exact Google Drive URLs provided above. DO NOT use Data URIs.\n`;
         }
         let contextFolderId = activeFolderId;
         if (!contextFolderId && currentlySelectedVersionId) { const p = findParent(currentlySelectedVersionId); if (p) contextFolderId = p.id; }
         while (contextFolderId) { const p = findParent(contextFolderId); if (!p) break; contextFolderId = p.id; }
 
+        const driveAssets = [];
         function getFolderStructureString(folderId, indent = '') {
             const rawItems = folderId ? (findItem(folderId)?.children ||[]) : versionData;
             const items = Array.isArray(rawItems) ? rawItems : Object.values(rawItems);
             let str = '';
             items.forEach(item => {
-                if (item.name.toLowerCase() === 'knowledgebase') return;
+                if (!item || isKnowledgebaseFolderName(item.name)) return;
                 if (item.type === 'version' && item.id !== currentlySelectedVersionId) return;
                 if (item.type === 'asset') {
-                    str += `${indent}- ${item.name}\n`;
+                    if (item.assetKind === 'drive-link') {
+                        const mType = item.mediaType || inferAssetMediaType(item.name, item.mimeType || '');
+                        driveAssets.push(item);
+                        str += `${indent}- ${item.name} [Google Drive ${mType}]\n`;
+                    } else {
+                        str += `${indent}- ${item.name}\n`;
+                    }
                 } else if (item.type === 'version') {
                     str += `${indent}- index.html (Active Document)\n`;
                 } else {
@@ -4407,7 +4969,8 @@
         } else {
             folderStructureStr += getFolderStructureString(null, '  ');
         }
-        return `\n\n**PROJECT ASSETS CONTEXT:**\n${folderStructureStr}\n\nNote: You MUST use the asset filenames exactly as listed, WITHOUT any folder paths (e.g. use <img src="image.jpg">, NEVER <img src="folder/image.jpg">). The preview engine and ZIP exporter will automatically resolve them at the root level. DO NOT use Data URIs for these files in the code.\n`;
+        const driveBlock = formatDriveAssetsContextBlock(driveAssets);
+        return `\n\n**PROJECT ASSETS CONTEXT:**\n${folderStructureStr}${driveBlock}\nNote: For local uploaded files, use the asset filenames exactly as listed, WITHOUT any folder paths (e.g. use <img src="image.jpg">, NEVER <img src="folder/image.jpg">). For Google Drive assets inside \`assets/\`, use the exact Google Drive URLs provided above (with \`referrerpolicy="no-referrer"\` on \`<img>\` or \`<iframe>\` \`/preview\` for videos/PDFs). DO NOT use Data URIs for these files in the code.\n`;
     }
 
     async function undoManualUpgrade() {
@@ -5637,15 +6200,25 @@ OUTPUT FORMAT (ONE single \`\`\`xml fence):
         if (!localRootHandle) return;
         try {
             let str = `${localRootHandle.name}/\n  - ${currentLocalFileName || 'index.html'} (Active Document)\n`;
+            const collectedDrive = [];
             for await (const entry of localRootHandle.values()) {
                 const lowerName = entry.name.toLowerCase();
                 if (lowerName === 'versions' || lowerName === '.versions' || lowerName === 'skills' || lowerName === 'knowledgebase' || entry.name === (currentLocalFileName || 'index.html')) continue;
                 if (entry.kind === 'file') {
-                    str += `  - ${entry.name}\n`;
+                    if (entry.name !== DRIVE_ASSETS_LOCAL_FILENAME) str += `  - ${entry.name}\n`;
                 } else if (entry.kind === 'directory') {
                     str += `  - ${entry.name}/\n`;
+                    if (isAssetsFolderName(entry.name)) {
+                        const dList = await readLocalDriveAssetsJson(entry);
+                        dList.forEach(d => {
+                            collectedDrive.push(d);
+                            const mType = d.mediaType || inferAssetMediaType(d.name, d.mimeType || '');
+                            str += `    - ${d.name} [Google Drive ${mType}]\n`;
+                        });
+                    }
                 }
             }
+            window._cachedLocalDriveAssets = collectedDrive;
             cachedLocalStructureStr = str;
         } catch(e) {}
     }
@@ -5865,7 +6438,63 @@ OUTPUT FORMAT (ONE single \`\`\`xml fence):
                 return;
             }
 
+            if (isLocalInsideAssetsFolder()) {
+                const localDriveList = await readLocalDriveAssetsJson(localCurrentHandle);
+                localDriveList.forEach(dItem => {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'asset-thumbnail';
+                    thumb.title = dItem.viewUrl || dItem.driveUrl || dItem.name;
+
+                    const badge = document.createElement('span');
+                    badge.className = 'drive-asset-badge';
+                    badge.textContent = 'DRIVE';
+                    thumb.appendChild(badge);
+
+                    const iconDiv = document.createElement('div');
+                    iconDiv.className = 'icon';
+                    const mType = dItem.mediaType || inferAssetMediaType(dItem.name, dItem.mimeType || '');
+                    if (mType === 'image' && dItem.imageUrl) {
+                        const img = document.createElement('img');
+                        img.src = dItem.imageUrl;
+                        img.referrerPolicy = 'no-referrer';
+                        img.style.cssText = 'width:32px;height:32px;object-fit:cover;border-radius:4px;';
+                        img.onerror = () => { iconDiv.innerHTML = getAssetIconSvg('image'); };
+                        iconDiv.appendChild(img);
+                    } else {
+                        iconDiv.style.color = '#c084fc';
+                        iconDiv.innerHTML = getAssetIconSvg(mType);
+                    }
+
+                    const nameDiv = document.createElement('div');
+                    nameDiv.className = 'name';
+                    nameDiv.textContent = dItem.name;
+
+                    const actionsDiv = document.createElement('div');
+                    actionsDiv.className = 'item-actions';
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'action-icon-btn';
+                    delBtn.innerHTML = '&times;';
+                    delBtn.title = 'Remove Drive link';
+                    delBtn.onclick = async (e) => {
+                        e.stopPropagation();
+                        if (confirm(`Remove "${dItem.name}" from assets?`)) {
+                            const nextList = localDriveList.filter(x => x.id !== dItem.id);
+                            await writeLocalDriveAssetsJson(localCurrentHandle, nextList);
+                            await renderLocalFolderTree();
+                        }
+                    };
+                    actionsDiv.appendChild(delBtn);
+
+                    thumb.onclick = () => openDriveAssetModalForFiles([], null, localCurrentHandle, dItem);
+                    thumb.appendChild(iconDiv);
+                    thumb.appendChild(nameDiv);
+                    thumb.appendChild(actionsDiv);
+                    container.appendChild(thumb);
+                });
+            }
+
             for (const entry of entries) {
+                if (entry.name === DRIVE_ASSETS_LOCAL_FILENAME) continue;
                 const thumb = document.createElement('div');
                 thumb.className = 'asset-thumbnail';
                 thumb.title = entry.name;
@@ -5900,6 +6529,9 @@ OUTPUT FORMAT (ONE single \`\`\`xml fence):
 
                 if (entry.kind === 'directory') {
                     iconDiv.innerHTML = getAssetIconSvg('folder');
+                    thumb.dataset.localFolderName = entry.name;
+                    if (isKnowledgebaseFolderName(entry.name)) thumb.classList.add('folder-kb');
+                    else if (isAssetsFolderName(entry.name)) thumb.classList.add('folder-assets');
                     thumb.onclick = async () => {
                         localDirStack.push({ name: entry.name, handle: entry });
                         localCurrentHandle = entry;
@@ -16732,10 +17364,19 @@ RULES:
             }
         } catch (_) {}
 
+        let assetsNote = '';
+        try {
+            const ctxStr = getGlobalProjectContextStr();
+            if (ctxStr.includes('GOOGLE DRIVE ASSETS')) {
+                assetsNote = 'Assets Folder: Contains Google Drive image/video/PDF links (exact embed URLs sent in Step 2)';
+            }
+        } catch (_) {}
+
         const prompt = [
             '# STEP 1 OF 3: CHOOSE RELEVANT SKILLS FOR THIS UPGRADE',
             `Target App: ${appTitle} (index.html, ${lineCount} lines)`,
             ...(kbListNote ? [kbListNote] : []),
+            ...(assetsNote ? [assetsNote] : []),
             '',
             '### TARGET FILE EXCERPT (FULL FILE WILL BE SENT IN STEP 2):',
             `${fence}html`,

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HongDou | 红豆 v2.3.14 -->
+<!-- HongDou | 红豆 v2.3.15 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -754,13 +754,26 @@
         .bridge-new-item:hover span { color: #e0e7ff; }
 
         #bridge-keepalive-panel {
-            display: none; flex-direction: column; gap: 6px; width: 100%;
-            padding: 8px 9px; border-radius: 7px; box-sizing: border-box;
-            background: rgba(15, 23, 42, 0.58);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            font-size: 10.5px;
+            display: none !important;
         }
-        #bridge-keepalive-panel.visible { display: flex; }
+        #upgrader-secondary-row.bridge-options-row #bridge-skills-toggle-container,
+        #upgrader-secondary-row.bridge-options-row #bridge-toggle-container {
+            flex: 1;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            height: 32px;
+            padding: 0 9px !important;
+            gap: 6px !important;
+        }
+        #upgrader-secondary-row.bridge-options-row #bridge-skills-toggle-container > span,
+        #upgrader-secondary-row.bridge-options-row #bridge-toggle-container > span {
+            font-size: 10.5px !important;
+            color: #e2e8f0 !important;
+        }
+        #upgrader-secondary-row.bridge-options-row #btn-bridge-script {
+            flex: 0 0 auto;
+            padding: 0 10px !important;
+        }
         .bridge-ka-head {
             display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
         }
@@ -870,8 +883,25 @@
         .bridge-status-eyebrow.visible { display: block; }
         #bridge-live-status.is-done .bridge-status-eyebrow { color: #6ee7b7; }
         #bridge-live-status.is-error .bridge-status-eyebrow { color: #fca5a5; }
+        .bridge-pulse-dot {
+            display: none; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+            margin-top: 4px; background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: hdBridgeDotPulse 2s ease-in-out infinite;
+        }
+        .bridge-pulse-dot.visible { display: inline-block; }
+        .bridge-pulse-dot.is-warn { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.7); animation: none; }
+        .bridge-pulse-dot.is-off { background: #64748b; box-shadow: none; animation: none; }
+        @keyframes hdBridgeDotPulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
         .bridge-status-text {
             color: #e2e8f0; font-weight: 600; flex: 1; min-width: 0; word-break: break-word;
+        }
+        .bridge-status-sub {
+            font-weight: 400; font-size: 10.5px; color: #94a3b8;
         }
         .bridge-timer-stack {
             display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0;
@@ -1032,9 +1062,8 @@
 3. Copy AI Response (XML/CDATA).
 4. Click 'Upgrade'."></textarea>
             <div style="display: flex; gap: 8px; width: 100%;">
-                <button id="btn-open-kb" class="action-button" style="flex: 1.2; padding: 8px 5px; font-size: 11px; background-color: #f39c12; text-align: center; display: flex; align-items: center; justify-content: center;" onclick="openKnowledgebase()">Knowledgebase</button>
-                <button id="manual-undo-btn" class="action-button" style="flex: 0.6; padding: 8px 0; font-size: 11px; background-color: #e67e22; text-align: center; display: inline-block;" title="Undo last upgrade">Undo</button>
-                <button id="manual-upgrade-btn" class="action-button" style="flex: 1; padding: 8px 5px; font-size: 11px; background-color: var(--primary-color); text-align: center;">Upgrade</button>
+                <button id="manual-undo-btn" class="action-button" style="flex: 0.7; padding: 8px 0; font-size: 11px; background-color: #e67e22; text-align: center; display: inline-block;" title="Undo last upgrade">Undo</button>
+                <button id="manual-upgrade-btn" class="action-button" style="flex: 1.3; padding: 8px 5px; font-size: 11px; font-weight: 700; background-color: var(--primary-color); text-align: center;">Upgrade</button>
             </div>
 
             <div id="upgrader-secondary-row" style="display: flex; align-items: center; gap: 6px; margin-top: 2px; min-height: 32px; width: 100%;">
@@ -1081,42 +1110,6 @@
                 </select>
             </div>
 
-            <div id="bridge-keepalive-panel" aria-label="Window Keep-Awake Controls">
-                <div class="bridge-ka-head">
-                    <span class="bridge-ka-title">Keep-Awake</span>
-                    <div class="bridge-ka-actions">
-                        <button type="button" id="btn-bridge-wake" class="bridge-ka-btn" onclick="wakeBridgeWindows()" title="Wake &amp; reconnect both Studio and Chrome LLM tabs">Wake</button>
-                        <button type="button" id="btn-bridge-popout" class="bridge-ka-btn" onclick="popOutBridgeLlmWindow()" title="Pop out active LLM chat into a separate window to avoid background tab throttling">Pop Out</button>
-                    </div>
-                </div>
-                <div class="bridge-ka-row">
-                    <div class="bridge-ka-meta">
-                        <span id="bridge-ka-studio-dot" class="bridge-ka-dot"></span>
-                        <div class="bridge-ka-text">
-                            <span class="bridge-ka-name">Studio Window</span>
-                            <span id="bridge-ka-studio-badge" class="bridge-ka-badge">Checking...</span>
-                        </div>
-                    </div>
-                    <label class="toggle-switch" title="Keep this HongDou Studio tab awake (Web Lock, WebRTC, Worker, Audio, Wake Lock)">
-                        <input type="checkbox" id="bridge-studio-keepalive-toggle" checked onchange="handleBridgeStudioKeepAliveToggle(this.checked)">
-                        <span class="slider round"></span>
-                    </label>
-                </div>
-                <div class="bridge-ka-row">
-                    <div class="bridge-ka-meta">
-                        <span id="bridge-ka-llm-dot" class="bridge-ka-dot"></span>
-                        <div class="bridge-ka-text">
-                            <span class="bridge-ka-name">Chrome LLM Window</span>
-                            <span id="bridge-ka-llm-badge" class="bridge-ka-badge">No tab linked</span>
-                        </div>
-                    </div>
-                    <label class="toggle-switch" title="Keep Chrome LLM tab awake &amp; unthrottled in background">
-                        <input type="checkbox" id="bridge-llm-keepalive-toggle" checked onchange="handleBridgeLlmKeepAliveToggle(this.checked)">
-                        <span class="slider round"></span>
-                    </label>
-                </div>
-            </div>
-
             <div id="bridge-live-status">
                 <div class="bridge-status-top">
                     <div class="bridge-orbital-wrap" aria-hidden="true">
@@ -1127,6 +1120,7 @@
                             <path class="bridge-orbital-spark" d="M12 8.2Q12.3 11.7 15.8 12Q12.3 12.3 12 15.8Q11.7 12.3 8.2 12Q11.7 11.7 12 8.2Z" fill="#e0f2fe"/>
                         </svg>
                     </div>
+                    <span id="bridge-status-pulse-dot" class="bridge-pulse-dot" aria-hidden="true"></span>
                     <div class="bridge-status-head">
                         <span id="bridge-status-eyebrow" class="bridge-status-eyebrow">BRIDGE</span>
                         <span id="bridge-status-text" class="bridge-status-text">Bridge ready</span>
@@ -1168,9 +1162,12 @@
         </div>
     </div>
     <hr style="width: 100%; border: none; border-top: 1px solid var(--border-color); opacity: 0.5;">
-    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 5px;">
-        <label style="font-size: 11px; text-transform: uppercase; color: var(--text-color); opacity: 0.6; letter-spacing: 1px; margin: 0;">App Panels</label>
-        <button type="button" id="import-html-btn" class="import-mini-btn" onclick="importHtmlWebsite()" title="Import full HTML website from clipboard, .html, or .zip file into a new Assets folder">Import HTML</button>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; margin-bottom: 5px;">
+        <label style="font-size: 11px; text-transform: uppercase; color: var(--text-color); opacity: 0.6; letter-spacing: 1px; margin: 0; white-space: nowrap;">App Panels</label>
+        <div style="display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;">
+            <button type="button" id="btn-open-kb" class="import-mini-btn" style="border-color: rgba(243, 156, 18, 0.55); background: rgba(243, 156, 18, 0.18); color: #fde68a;" onclick="openKnowledgebase()" title="Open Knowledgebase folder (shared context across Manual, Bridge &amp; Gemini modes)">KB</button>
+            <button type="button" id="import-html-btn" class="import-mini-btn" onclick="importHtmlWebsite()" title="Import full HTML website from clipboard, .html, or .zip file into a new Assets folder">Import HTML</button>
+        </div>
         <input type="file" id="import-html-file-input" accept=".html,.htm,.zip,text/html,application/zip,application/x-zip-compressed" style="display: none;" onchange="handleImportHtmlFileSelect(event)">
     </div>
     <div class="window-toggles">
@@ -1204,7 +1201,7 @@
         <div id="versions-panel" class="panel hidden">
             <button class="icon-button" onclick="togglePanel('versions-panel')" style="position: absolute; top: 15px; right: 15px; color: #ff5555; font-weight: bold; z-index: 10;">✕</button>
             <div class="panel-header" style="flex-wrap: wrap; gap: 8px; padding-right: 45px;">
-                <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <h3 style="margin: 0; padding: 12px 0;">Assets</h3>
                     <div style="display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 20px; padding: 3px 8px; font-size: 11px;">
                         <span id="asset-source-db-label" style="color: var(--primary-color); font-weight: bold; cursor: pointer; user-select: none;" onclick="setAssetSourceMode('db')">Database</span>
@@ -1214,6 +1211,7 @@
                         </label>
                         <span id="asset-source-local-label" style="color: var(--text-color); opacity: 0.6; cursor: pointer; user-select: none;" onclick="setAssetSourceMode('local')">Local Folder</span>
                     </div>
+                    <button type="button" id="btn-panel-kb" class="import-mini-btn" style="border-color: rgba(243, 156, 18, 0.55); background: rgba(243, 156, 18, 0.2); color: #fde68a;" onclick="openKnowledgebase()" title="Open Knowledgebase folder (applies to Manual, Bridge &amp; Gemini modes)">Knowledgebase</button>
                 </div>
                 <div class="panel-header-actions" id="db-asset-actions">
                     <button id="bulk-select-button" class="action-button" style="padding: 6px 12px; font-size: 13px; background-color: #6c757d;" onclick="toggleBulkSelectionMode()">Select</button>
@@ -2519,7 +2517,9 @@
 
     async function getKnowledgebaseContentParts(isDeepSeek = false) {
         const parts = [];
+        const fileNames = [];
         let extraText = "";
+        const textFileRe = /\.(txt|js|mjs|css|html|htm|md|json|csv|xml|svg|yaml|yml|tsv|sql|py)$/i;
 
         if (assetSourceMode === 'local' && localRootHandle) {
             try {
@@ -2528,7 +2528,8 @@
                     if (entry.kind !== 'file') continue;
                     const file = await entry.getFile();
                     const mimeType = file.type || 'text/plain';
-                    const isText = mimeType.startsWith('text/') || mimeType === 'application/json' || /\.(txt|js|css|html|md|json|csv)$/i.test(file.name);
+                    const isText = mimeType.startsWith('text/') || mimeType === 'application/json' || textFileRe.test(file.name);
+                    fileNames.push(file.name);
                     if (isText) {
                         const textContent = await file.text();
                         extraText += `\n\n**KNOWLEDGEBASE FILE (${file.name}):**\n\`\`\`\n${textContent}\n\`\`\``;
@@ -2543,36 +2544,58 @@
                             parts.push({ "inlineData": { "mimeType": mimeType, "data": base64Data } });
                             extraText += `\n\n[Note: Binary file "${file.name}" attached as inline resource.]`;
                         }
+                    } else {
+                        extraText += `\n\n[Note: Binary Knowledgebase file "${file.name}" (${mimeType}) exists in this project's knowledgebase folder.]`;
                     }
                 }
             } catch (e) {}
-            return { parts, extraText };
+            return { parts, extraText, fileNames };
         }
 
         let rootContext = currentlySelectedVersionId ? getProjectRoot(currentlySelectedVersionId) : (activeFolderId ? getProjectRoot(activeFolderId) : null);
-        const itemsToScan = rootContext ? [rootContext] : versionData;
+        const rootKbFolders = (Array.isArray(versionData) ? versionData : Object.values(versionData || {}))
+            .filter(item => item && item.type === 'folder' && String(item.name || '').toLowerCase() === 'knowledgebase');
+        const itemsToScan = rootContext ? [rootContext, ...rootKbFolders] : versionData;
+        const visitedKbIds = new Set();
+
+        const decodeBase64Utf8 = (b64) => {
+            try {
+                const binStr = atob(b64);
+                const bytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                return new TextDecoder('utf-8').decode(bytes);
+            } catch (_) {
+                return decodeURIComponent(escape(atob(b64)));
+            }
+        };
 
         const collectFromKb = async (items) => {
             if (!items) return;
             const arr = Array.isArray(items) ? items : Object.values(items);
             for (const item of arr) {
-                if (item.type === 'folder' && item.name.toLowerCase() === 'knowledgebase') {
+                if (!item) continue;
+                if (item.type === 'folder' && String(item.name || '').toLowerCase() === 'knowledgebase') {
+                    if (visitedKbIds.has(item.id)) continue;
+                    visitedKbIds.add(item.id);
                     for (const child of (item.children || [])) {
                         if (child.type === 'asset') {
                             const data = await getAssetData(child.id);
                             if (!data) continue;
                             let base64Data = data.includes(',') ? data.split(',')[1] : data;
                             const mimeType = child.mimeType || 'text/plain';
-                            const isText = mimeType.startsWith('text/') || mimeType === 'application/json' || /\.(txt|js|css|html|md|json)$/i.test(child.name);
+                            const isText = mimeType.startsWith('text/') || mimeType === 'application/json' || textFileRe.test(child.name);
+                            fileNames.push(child.name);
 
                             if (isText) {
                                 try {
-                                    let textContent = decodeURIComponent(escape(atob(base64Data)));
+                                    const textContent = decodeBase64Utf8(base64Data);
                                     extraText += `\n\n**KNOWLEDGEBASE FILE (${child.name}):**\n\`\`\`\n${textContent}\n\`\`\``;
                                 } catch(e) { console.error("Decode failed for " + child.name, e); }
                             } else if (!isDeepSeek) {
                                 parts.push({ "inlineData": { "mimeType": mimeType, "data": base64Data } });
                                 extraText += `\n\n[Note: Binary file "${child.name}" attached as inline resource.]`;
+                            } else {
+                                extraText += `\n\n[Note: Binary Knowledgebase file "${child.name}" (${mimeType}) exists in this project's knowledgebase folder.]`;
                             }
                         }
                     }
@@ -2583,7 +2606,7 @@
         };
 
         await collectFromKb(itemsToScan);
-        return { parts, extraText };
+        return { parts, extraText, fileNames };
     }
 
     async function createZipWithAssets(htmlContent, appTitle, wrapInFolder = false) {
@@ -4591,6 +4614,7 @@ ${getDesignSystemPromptNote()}
 
         const label = document.getElementById('upgrader-label');
         const inputArea = document.getElementById('manual-input');
+        const secondaryRow = document.getElementById('upgrader-secondary-row');
         const contextGroup = document.getElementById('ai-context-group');
         const contextBtn = document.getElementById('download-context-btn');
         const aiToolGroup = document.getElementById('ai-tool-group');
@@ -4603,13 +4627,13 @@ ${getDesignSystemPromptNote()}
         const bridgeSkillsContainer = document.getElementById('bridge-skills-toggle-container');
         const bridgeScriptBtn = document.getElementById('btn-bridge-script');
         const bridgeTabRow = document.getElementById('bridge-tab-row');
-        const bridgeKeepAlivePanel = document.getElementById('bridge-keepalive-panel');
         const bridgeLiveStatus = document.getElementById('bridge-live-status');
         const upgradeBtn = document.getElementById('manual-upgrade-btn');
 
         if (apiKeyInput) apiKeyInput.style.display = 'none';
         if (loader) loader.style.display = 'none';
         if (bridgeToggleContainer) bridgeToggleContainer.style.display = 'flex';
+        if (secondaryRow) secondaryRow.classList.toggle('bridge-options-row', mode === 'bridge');
         if (typeof closeBridgeNewMenu === 'function') closeBridgeNewMenu();
 
         if (mode === 'gemini') {
@@ -4627,7 +4651,6 @@ ${getDesignSystemPromptNote()}
             if (bridgeScriptBtn) bridgeScriptBtn.style.display = 'none';
             if (bridgeSkillsContainer) bridgeSkillsContainer.style.display = 'none';
             if (bridgeTabRow) bridgeTabRow.style.display = 'none';
-            if (bridgeKeepAlivePanel) bridgeKeepAlivePanel.classList.remove('visible');
             if (bridgeLiveStatus) bridgeLiveStatus.classList.remove('visible');
             if (typeof HongDouStudioKeepAlive !== 'undefined') HongDouStudioKeepAlive.sync(false);
             if (usageTracker) usageTracker.style.display = 'block';
@@ -4643,16 +4666,18 @@ ${getDesignSystemPromptNote()}
             if (contextGroup) contextGroup.style.display = 'none';
             if (aiToolGroup) aiToolGroup.style.display = 'none';
             if (keysBtn) keysBtn.style.display = 'none';
-            if (bridgeScriptBtn) bridgeScriptBtn.style.display = 'inline-flex';
+            if (typeof syncBridgeScriptButtonVisibility === 'function') {
+                syncBridgeScriptButtonVisibility();
+            } else if (bridgeScriptBtn) {
+                bridgeScriptBtn.style.display = 'inline-flex';
+            }
             if (bridgeSkillsContainer) bridgeSkillsContainer.style.display = 'flex';
             if (bridgeTabRow) bridgeTabRow.style.display = 'flex';
-            if (bridgeKeepAlivePanel) bridgeKeepAlivePanel.classList.add('visible');
             if (usageTracker) usageTracker.style.display = 'none';
             if (skillsToolbar) skillsToolbar.style.display = 'none';
             if (typeof HongDouStudioKeepAlive !== 'undefined' && typeof isBridgeStudioKeepAliveEnabled === 'function') {
                 HongDouStudioKeepAlive.sync(isBridgeStudioKeepAliveEnabled());
             }
-            if (typeof renderBridgeKeepAliveUI === 'function') renderBridgeKeepAliveUI();
             if (typeof refreshBridgeLiveStatusVisibility === 'function') refreshBridgeLiveStatusVisibility();
             if (typeof syncBridgeButtonState === 'function') syncBridgeButtonState();
             if (typeof pingHongDouBridgeHost === 'function') pingHongDouBridgeHost();
@@ -4674,7 +4699,6 @@ ${getDesignSystemPromptNote()}
             if (bridgeScriptBtn) bridgeScriptBtn.style.display = 'none';
             if (bridgeSkillsContainer) bridgeSkillsContainer.style.display = 'none';
             if (bridgeTabRow) bridgeTabRow.style.display = 'none';
-            if (bridgeKeepAlivePanel) bridgeKeepAlivePanel.classList.remove('visible');
             if (bridgeLiveStatus) bridgeLiveStatus.classList.remove('visible');
             if (typeof HongDouStudioKeepAlive !== 'undefined') HongDouStudioKeepAlive.sync(false);
             if (usageTracker) usageTracker.style.display = 'none';
@@ -5379,14 +5403,21 @@ OUTPUT FORMAT (ONE single \`\`\`xml fence):
 
         findKb(searchItems);
 
-        if (targetKbId) {
-            activeFolderId = targetKbId;
-            const panel = document.getElementById('versions-panel');
-            if (panel.classList.contains('hidden')) togglePanel('versions-panel');
-            renderVersionsTree();
-        } else {
-            alert("Knowledgebase folder not found for this project context.");
+        if (!targetKbId) {
+            const rootItems = Array.isArray(versionData) ? versionData : Object.values(versionData || {});
+            let rootKb = rootItems.find(item => item && item.type === 'folder' && String(item.name || '').toLowerCase() === 'knowledgebase');
+            if (!rootKb) {
+                rootKb = { id: `f-kb-${Date.now()}-${Math.random()}`, type: 'folder', name: 'knowledgebase', children: [] };
+                versionData.unshift(rootKb);
+                saveVersionsToStorage();
+            }
+            targetKbId = rootKb.id;
         }
+
+        activeFolderId = targetKbId;
+        const panel = document.getElementById('versions-panel');
+        if (panel && panel.classList.contains('hidden')) togglePanel('versions-panel');
+        renderVersionsTree();
     }
 
     // --- Local Folder / File System Access API ---
@@ -15710,26 +15741,25 @@ RULES:
     const BRIDGE_LLM_KA_LS_KEY = 'hongdouBridgeLlmKeepAlive';
 
     function isBridgeStudioKeepAliveEnabled() {
-        const el = document.getElementById('bridge-studio-keepalive-toggle');
-        if (el) return Boolean(el.checked);
-        const saved = localStorage.getItem(BRIDGE_STUDIO_KA_LS_KEY);
-        return saved !== null ? saved === 'true' : true;
+        return true;
     }
 
     function isBridgeLlmKeepAliveEnabled() {
-        const el = document.getElementById('bridge-llm-keepalive-toggle');
-        if (el) return Boolean(el.checked);
-        const saved = localStorage.getItem(BRIDGE_LLM_KA_LS_KEY);
-        return saved !== null ? saved === 'true' : true;
+        return true;
     }
 
     function syncBridgeKeepAliveTogglesFromStorage() {
-        const stEl = document.getElementById('bridge-studio-keepalive-toggle');
-        const llmEl = document.getElementById('bridge-llm-keepalive-toggle');
-        const savedSt = localStorage.getItem(BRIDGE_STUDIO_KA_LS_KEY);
-        const savedLlm = localStorage.getItem(BRIDGE_LLM_KA_LS_KEY);
-        if (stEl && savedSt !== null) stEl.checked = (savedSt === 'true');
-        if (llmEl && savedLlm !== null) llmEl.checked = (savedLlm === 'true');
+        try {
+            localStorage.setItem(BRIDGE_STUDIO_KA_LS_KEY, 'true');
+            localStorage.setItem(BRIDGE_LLM_KA_LS_KEY, 'true');
+        } catch (e) {}
+    }
+
+    function syncBridgeScriptButtonVisibility() {
+        const btn = document.getElementById('btn-bridge-script');
+        if (!btn) return;
+        const shouldShow = (currentUpgraderMode === 'bridge') && !HongDouBridgeClient.tmReady;
+        btn.style.display = shouldShow ? 'inline-flex' : 'none';
     }
 
     function handleBridgeStudioKeepAliveToggle(checked) {
@@ -16053,6 +16083,7 @@ RULES:
                 this.tmReady = true;
                 this.discovering = false;
                 if (this._discoverTimer) { clearTimeout(this._discoverTimer); this._discoverTimer = null; }
+                syncBridgeScriptButtonVisibility();
                 renderBridgeTabDropdown();
                 renderBridgeKeepAliveUI();
                 refreshBridgeLiveStatusVisibility();
@@ -16168,6 +16199,7 @@ RULES:
     function _renderBridgeStatusCardRaw(text, opts = {}) {
         const box = document.getElementById('bridge-live-status');
         const txtEl = document.getElementById('bridge-status-text');
+        const dotEl = document.getElementById('bridge-status-pulse-dot');
         const eyeEl = document.getElementById('bridge-status-eyebrow');
         const timerEl = document.getElementById('bridge-status-timer');
         const subTimerEl = document.getElementById('bridge-status-subtimer');
@@ -16188,6 +16220,13 @@ RULES:
         box.classList.toggle('is-done', mode === 'done');
         box.classList.toggle('is-error', mode === 'error');
 
+        if (dotEl) {
+            const showDot = mode !== 'loading' && Boolean(opts.pulseDot);
+            dotEl.classList.toggle('visible', showDot);
+            dotEl.classList.toggle('is-warn', opts.pulseDot === 'warn');
+            dotEl.classList.toggle('is-off', opts.pulseDot === 'off');
+        }
+
         if (eyeEl) {
             if (opts.eyebrow) {
                 eyeEl.textContent = opts.eyebrow;
@@ -16197,7 +16236,18 @@ RULES:
                 eyeEl.classList.remove('visible');
             }
         }
-        txtEl.textContent = text;
+        if (opts.subtext) {
+            txtEl.textContent = '';
+            const strongEl = document.createElement('strong');
+            strongEl.textContent = text;
+            const subEl = document.createElement('span');
+            subEl.className = 'bridge-status-sub';
+            subEl.textContent = ` (${opts.subtext})`;
+            txtEl.appendChild(strongEl);
+            txtEl.appendChild(subEl);
+        } else {
+            txtEl.textContent = text;
+        }
 
         if (timerEl && !opts.keepTimer) {
             timerEl.textContent = opts.timerText !== undefined ? opts.timerText : '';
@@ -16242,6 +16292,7 @@ RULES:
             buttons.forEach(b => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
+                if (b.id) btn.id = b.id;
                 btn.className = 'bridge-mini-act' + (b.cls ? ` ${b.cls}` : '');
                 btn.textContent = b.label;
                 btn.onclick = b.onClick;
@@ -16261,6 +16312,7 @@ RULES:
             if (typeof _syncFloatingBridgeLoader === 'function') _syncFloatingBridgeLoader();
             return;
         }
+        syncBridgeScriptButtonVisibility();
         if (window._bridgeAutomationRunning || window._bridgeStickyStatus) return;
 
         if (!HongDouBridgeClient.tmReady && HongDouBridgeClient.discovering) {
@@ -16326,24 +16378,26 @@ RULES:
             return;
         }
         const prov = getBridgeProviderLabel(activeTab.provider);
-        const mod = activeTab.model ? ` · ${activeTab.model}` : '';
+        const mod = activeTab.model ? `${activeTab.model} · ` : '';
+        const turnCnt = Number(activeTab.turn_count || 0);
+        const subMeta = `${mod}${turnCnt} ${turnCnt === 1 ? 'turn' : 'turns'}`;
         if (activeTab.stale) {
-            _renderBridgeStatusCardRaw(`${prov} tab looks asleep or throttled — click Wake or Pop Out into its own window.`, {
+            _renderBridgeStatusCardRaw(`${prov} tab asleep or throttled`, {
                 mode: 'error',
-                eyebrow: 'BRIDGE · TAB ASLEEP',
-                meta: `${Number(activeTab.turn_count || 0)} turn(s)${mod}`,
+                pulseDot: 'warn',
+                subtext: subMeta,
                 actions: [
-                    { label: 'Wake Tab', cls: 'primary', onClick: () => wakeBridgeWindows() },
+                    { label: 'Wake', id: 'btn-bridge-wake', cls: 'primary', onClick: () => wakeBridgeWindows() },
                     { label: 'Pop Out', cls: 'warn', onClick: () => popOutBridgeLlmWindow() }
                 ]
             });
             return;
         }
         if (HongDouBridgeClient.syncingTabId === activeTab.tab_id && !HongDouBridgeClient.activeState) {
-            _renderBridgeStatusCardRaw(`Syncing ${prov} conversation...`, {
+            _renderBridgeStatusCardRaw(`Syncing ${prov}...`, {
                 mode: 'loading',
                 eyebrow: 'BRIDGE · SYNCING TAB',
-                meta: `${Number(activeTab.turn_count || 0)} turn(s)${mod}`
+                meta: subMeta
             });
             return;
         }
@@ -16355,7 +16409,7 @@ RULES:
             _renderBridgeStatusCardRaw(`${prov} is generating in Chrome${mdLen > 0 ? ` (${(mdLen / 1024).toFixed(1)} KB)` : '...'}`, {
                 mode: 'loading',
                 eyebrow: `${prov.toUpperCase()} · LIVE`,
-                meta: `${Number(activeTab.turn_count || 0)} turn(s)${mod}`,
+                meta: subMeta,
                 actions: [
                     { label: 'Sync Now', onClick: () => HongDouBridgeClient.sendCommand('sync_full', {}, activeTab.tab_id) },
                     { label: 'Stop', cls: 'danger', onClick: () => HongDouBridgeClient.sendCommand('stop_generation', {}, activeTab.tab_id) }
@@ -16363,12 +16417,13 @@ RULES:
             });
             return;
         }
-        _renderBridgeStatusCardRaw(`Linked: ${prov} (${Number(activeTab.turn_count || 0)} turns${mod})`, {
+        _renderBridgeStatusCardRaw(`Linked: ${prov}`, {
             mode: 'idle',
-            eyebrow: 'BRIDGE · LINKED',
+            pulseDot: 'green',
+            subtext: subMeta,
             actions: [
                 { label: 'Sync', onClick: () => HongDouBridgeClient.selectTab(activeTab.tab_id, true) },
-                { label: 'Wake', onClick: () => wakeBridgeWindows() },
+                { label: 'Wake', id: 'btn-bridge-wake', onClick: () => wakeBridgeWindows() },
                 { label: 'Pop Out', onClick: () => popOutBridgeLlmWindow() }
             ]
         });
@@ -16658,7 +16713,7 @@ RULES:
         return { text: fullPrompt, attachments: [] };
     }
 
-    function _buildBridgeStep1Prompt(instruction) {
+    async function _buildBridgeStep1Prompt(instruction) {
         if (typeof getAllSkillsCatalogLines !== 'function') return { prompt: '', count: 0 };
         const allNames = Object.keys(skillsRepo || {});
         if (!allNames.length) return { prompt: '', count: 0 };
@@ -16669,10 +16724,18 @@ RULES:
         const fence = makeBridgeCodeFence(excerpt);
         const appTitle = (document.getElementById('app-title-input')?.value || 'index.html').trim();
         const b3 = '```';
+        let kbListNote = '';
+        try {
+            const kbInfo = await getKnowledgebaseContentParts(true);
+            if (kbInfo.fileNames && kbInfo.fileNames.length) {
+                kbListNote = `Knowledgebase Files (full text sent in Step 2): ${kbInfo.fileNames.join(', ')}`;
+            }
+        } catch (_) {}
 
         const prompt = [
             '# STEP 1 OF 3: CHOOSE RELEVANT SKILLS FOR THIS UPGRADE',
             `Target App: ${appTitle} (index.html, ${lineCount} lines)`,
+            ...(kbListNote ? [kbListNote] : []),
             '',
             '### TARGET FILE EXCERPT (FULL FILE WILL BE SENT IN STEP 2):',
             `${fence}html`,
@@ -17298,7 +17361,8 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
         const lastModelSnap = [...turns].reverse().find(t => String(t.role || '').toLowerCase() === 'model')?.markdown || '';
         const useSkills = isBridgeSkillsEnabled();
         const isFreshInitial = Boolean(window._bridgeInitialBuildPending || (!currentlySelectedVersionId && (!activeFolderId || !findItem(activeFolderId)) && assetSourceMode !== 'local'));
-        const step1 = useSkills ? _buildBridgeStep1Prompt(instruction) : { prompt: '', count: 0 };
+        const step1 = useSkills ? (await _buildBridgeStep1Prompt(instruction)) : { prompt: '', count: 0 };
+        if (!window._bridgeAutomationRunning) return;
 
         _bridgeAutoState = {
             phase: (useSkills && step1.count > 0) ? 'step1_waiting' : 'step2_waiting',

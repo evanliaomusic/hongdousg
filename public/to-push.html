@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HongDou | 红豆 v2.3.19 -->
+<!-- HongDou | 红豆 v2.3.20 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -13514,7 +13514,7 @@ RULES:
     'use strict';
     if (window.self !== window.top) return;
 
-    const CLIENT_VERSION = '2.11.6';
+    const CLIENT_VERSION = '2.11.7';
     const STORAGE_KEY = 'ais_pending_gdoc_payload_v1';
     const LAST_PROMPT_STORAGE_KEY = 'tm_sb_last_prompt_v1';
     const BRIDGE_PORT_STORAGE_KEY = 'sb_ais_bridge_port_v1';
@@ -14800,10 +14800,11 @@ RULES:
                     if (b.disabled || b.getAttribute('aria-disabled') === 'true' || !isVisibleLoader(b)) continue;
                     const meta = ((b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('mattooltip') || '') + ' ' + (b.getAttribute('title') || '') + ' ' + (b.textContent || '')).toLowerCase();
                     if (voiceNoise.test(meta)) continue;
-                    if (b.classList.contains('stoppable') || /\b(stop|cancel)\b/.test(meta)) return true;
+                    if (b.classList.contains('stoppable') || b.classList.contains('stop-button') || /\b(stop|cancel)\b/.test(meta)) return true;
                     for (const ic of b.querySelectorAll('mat-icon, .material-symbols-outlined, .material-symbols-rounded, span[class*="material-symbols"]')) {
                         if (isVisibleLoader(ic) && /^(stop|stop_circle|cancel)$/.test((ic.textContent || '').trim().toLowerCase())) return true;
                     }
+                    if (b.querySelector('svg rect')) return true;
                 }
             }
             for (const b of document.querySelectorAll('ms-prompt-input-wrapper button.stop-button, ms-chunk-editor button.stop-button, footer button.stop-button, ms-prompt-input-wrapper button.stoppable, ms-chunk-editor button.stoppable, ms-prompt-input-wrapper button[aria-label*="Stop" i], ms-chunk-editor button[aria-label*="Stop" i]')) {
@@ -15601,7 +15602,7 @@ RULES:
                     isReplying = false;
                     if (Date.now() - lastBell > 2500) { lastBell = Date.now(); playBell(); }
                     if (typeof bridgeRuntime.onReplyFinished === 'function') bridgeRuntime.onReplyFinished();
-                }, 750);
+                }, 1500);
             }
         };
         setInterval(check, 500);
@@ -15762,7 +15763,7 @@ RULES:
                 client_version: CLIENT_VERSION, title, url: location.href, turn_count: turnEls.length,
                 model: selectedModel, selected_model: selectedModel, models: selectedModel ? [selectedModel] : [],
                 system_instructions: sysInst, is_replying: replying,
-                tail_growing: Boolean(turnEls.length > 0 && (replying || (turnEls[turnEls.length - 1] && isTurnStreaming(turnEls[turnEls.length - 1]))) && (Date.now() - lastModelMutationTs) < 1800),
+                tail_growing: Boolean(turnEls.length > 0 && ((replying || (turnEls[turnEls.length - 1] && isTurnStreaming(turnEls[turnEls.length - 1]))) ? (Date.now() - lastModelMutationTs) < 2500 : (turnEls[turnEls.length - 1] && getTurnRole(turnEls[turnEls.length - 1]) === 'Model' && (Date.now() - lastModelMutationTs) < 2200))),
                 rate_limited: errState.rate_limited, error_message: errState.error_message,
                 ping_enabled: bridgeRuntime.pingEnabled, sync_reason: syncReason
             };
@@ -15910,6 +15911,17 @@ RULES:
             return null;
         }
 
+        function isAISStopButton(b) {
+            if (!b) return false;
+            if (b.classList.contains('stoppable') || b.classList.contains('stop-button')) return true;
+            const meta = ((b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('mattooltip') || '') + ' ' + (b.getAttribute('title') || '') + ' ' + (b.textContent || '')).toLowerCase();
+            if (/\b(stop|cancel)\b/.test(meta)) return true;
+            for (const ic of b.querySelectorAll('mat-icon, .material-symbols-outlined, .material-symbols-rounded, span[class*="material-symbols"]')) {
+                if (/^(stop|stop_circle|cancel)$/.test((ic.textContent || '').trim().toLowerCase())) return true;
+            }
+            return Boolean(b.closest('run-button, ms-run-button') && b.querySelector('svg rect'));
+        }
+
         function findAISRunButton(promptEl) {
             const sels = [
                 'run-button button:not([disabled]):not([aria-disabled="true"])',
@@ -15925,7 +15937,7 @@ RULES:
             ];
             for (const sel of sels) {
                 for (const b of document.querySelectorAll(sel)) {
-                    if (!b.classList.contains('disabled') && !b.closest('ms-chat-turn, ms-run-settings, ms-right-side-panel') && b.getBoundingClientRect().width > 0) {
+                    if (!b.classList.contains('disabled') && !isAISStopButton(b) && !b.closest('ms-chat-turn, ms-run-settings, ms-right-side-panel') && b.getBoundingClientRect().width > 0) {
                         return b;
                     }
                 }
@@ -16183,7 +16195,7 @@ RULES:
             const lastTurn = turnEls.length ? turnEls[turnEls.length - 1] : null;
             const tailLen = lastTurn ? (lastTurn.textContent || '').length : 0;
             const replying = isCurrentlyReplying();
-            const tailActive = Boolean(turnEls.length > 0 && (replying || (lastTurn && isTurnStreaming(lastTurn))) && (Date.now() - lastModelMutationTs) < 1800);
+            const tailActive = Boolean(turnEls.length > 0 && ((replying || (lastTurn && isTurnStreaming(lastTurn))) ? (Date.now() - lastModelMutationTs) < 2500 : (lastTurn && getTurnRole(lastTurn) === 'Model' && (Date.now() - lastModelMutationTs) < 2200)));
             const realFocused = keepAliveCtrl ? keepAliveCtrl.getRealHasFocus() : document.hasFocus();
             const realVisible = keepAliveCtrl ? (keepAliveCtrl.getRealVisibilityState() === 'visible') : (document.visibilityState === 'visible');
             const payload = {
@@ -17261,6 +17273,7 @@ RULES:
     let _bridgeShowPhaseTimer = false;
     let _bridgeWatchdogTimer = null;
     let _bridgeConfirmTimer = null;
+    let _bridgeUnclosedPollTimer = null;
     let _bridgePruneFallbackTimer = null;
     let _bridgeCooldownTimer = null;
     let _bridgeCooldownSec = 0;
@@ -17830,6 +17843,62 @@ ${origInst}${prevNote}`;
         return { pairs, unclosed: openCount > pairs.length };
     }
 
+    function _findLastMatchStart(re, str) {
+        let last = -1;
+        const copy = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+        for (const m of String(str || '').matchAll(copy)) {
+            if (typeof m.index === 'number') last = m.index;
+        }
+        return last;
+    }
+
+    function _hasAnyPatchMarkers(rawText) {
+        const clean = String(rawText || '').trim();
+        if (!clean) return false;
+        const { pairs, unclosed } = _extractBridgeAiderBlocks(clean);
+        if (pairs.length > 0 || unclosed) return true;
+        const masked = _stripBridgeInlineBackticks(clean.replace(new RegExp('<!\\[' + 'CDATA\\[[\\s\\S]*?\\]' + ']>', 'g'), ' '));
+        return new RegExp('<' + 'patch(?:\\s[^>]*)?>', 'i').test(masked)
+            || new RegExp('<' + 'patches(?:\\s[^>]*)?>', 'i').test(masked);
+    }
+
+    function _hasUnclosedBridgeOutput(rawText) {
+        const clean = String(rawText || '').trim();
+        if (!clean) return false;
+        const { unclosed: aiderUnclosed } = _extractBridgeAiderBlocks(clean);
+        if (aiderUnclosed) return true;
+
+        const cdataPat = new RegExp('<!\\[' + 'CDATA\\[[\\s\\S]*?\\]' + ']>', 'g');
+        const noClosedCdata = clean.replace(cdataPat, ' ');
+        const masked = _stripBridgeInlineBackticks(noClosedCdata);
+
+        const openPatches = _findLastMatchStart(new RegExp('<' + 'patches(?:\\s[^>]*)?>', 'gi'), masked);
+        const closePatches = _findLastMatchStart(new RegExp('<' + '\\/patches>', 'gi'), masked);
+        if (openPatches !== -1 && openPatches > closePatches) return true;
+
+        const openPatch = _findLastMatchStart(new RegExp('<' + 'patch(?:\\s[^>]*)?>', 'gi'), masked);
+        const closePatch = _findLastMatchStart(new RegExp('<' + '\\/patch>', 'gi'), masked);
+        if (openPatch !== -1 && openPatch > closePatch) return true;
+
+        const openSearch = _findLastMatchStart(new RegExp('<' + 'search(?:\\s[^>]*)?>', 'gi'), masked);
+        const closeSearch = _findLastMatchStart(new RegExp('<' + '\\/search>', 'gi'), masked);
+        if (openSearch !== -1 && openSearch > closeSearch) return true;
+
+        const openReplace = _findLastMatchStart(new RegExp('<' + 'replace(?:\\s[^>]*)?>', 'gi'), masked);
+        const closeReplace = _findLastMatchStart(new RegExp('<' + '\\/replace>', 'gi'), masked);
+        if (openReplace !== -1 && openReplace > closeReplace) return true;
+
+        if ((openPatches !== -1 || openPatch !== -1) && new RegExp('<!\\[' + 'CDATA\\[', 'i').test(masked)) {
+            return true;
+        }
+
+        const fenceLines = masked.match(/^[ \t]*`{3,}[^\n]*$/gm) || [];
+        if (fenceLines.length % 2 === 1 && /`{3,}\s*xml\b/i.test(fenceLines[fenceLines.length - 1])) {
+            return true;
+        }
+        return false;
+    }
+
     async function _applyBridgePatchesAtomically(rawInput) {
         const clean = String(rawInput || '').trim();
         const errors = [];
@@ -18118,6 +18187,7 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
 
     function cancelBridgeAutomation(sendStop = true) {
         if (_bridgeConfirmTimer) { clearTimeout(_bridgeConfirmTimer); _bridgeConfirmTimer = null; }
+        if (_bridgeUnclosedPollTimer) { clearTimeout(_bridgeUnclosedPollTimer); _bridgeUnclosedPollTimer = null; }
         if (_bridgePruneFallbackTimer) { clearTimeout(_bridgePruneFallbackTimer); _bridgePruneFallbackTimer = null; }
         if (_bridgeCooldownTimer) { clearInterval(_bridgeCooldownTimer); _bridgeCooldownTimer = null; }
         _clearBridgeDispatchWatchdog();
@@ -18206,6 +18276,15 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
             sawReplying: false,
             patchRetryCount: 0,
             waitedUnclosedOnce: false,
+            unclosedWaitActive: false,
+            unclosedWaitStartTs: 0,
+            unclosedLastProgressTs: 0,
+            unclosedLastLen: 0,
+            noPatchWaitActive: false,
+            noPatchWaitStartTs: 0,
+            noPatchLastProgressTs: 0,
+            noPatchLastLen: 0,
+            lastHbTailLen: 0,
             lastStepProse: '',
             lastSentPrompt: '',
             lastSentAtts: []
@@ -18281,6 +18360,15 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
         auto.sawReplying = false;
         auto.patchRetryCount = 0;
         auto.waitedUnclosedOnce = false;
+        auto.unclosedWaitActive = false;
+        auto.unclosedWaitStartTs = 0;
+        auto.unclosedLastProgressTs = 0;
+        auto.unclosedLastLen = 0;
+        auto.noPatchWaitActive = false;
+        auto.noPatchWaitStartTs = 0;
+        auto.noPatchLastProgressTs = 0;
+        auto.noPatchLastLen = 0;
+        auto.lastHbTailLen = 0;
         auto.lastSentPrompt = payload.text;
         auto.lastSentAtts = payload.attachments;
         _bridgeLastDispatchedPrompt = payload.text;
@@ -18388,6 +18476,8 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
                 auto.lastModelSnap = replyMd;
                 auto.sawReplying = false;
                 auto.waitedUnclosedOnce = false;
+                auto.unclosedWaitActive = false;
+                auto.noPatchWaitActive = false;
                 auto.lastSentPrompt = errPrompt;
                 auto.lastSentAtts = [];
                 _bridgeLastDispatchedPrompt = errPrompt;
@@ -18423,6 +18513,8 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
                 auto.lastModelSnap = replyMd;
                 auto.sawReplying = false;
                 auto.waitedUnclosedOnce = false;
+                auto.unclosedWaitActive = false;
+                auto.noPatchWaitActive = false;
                 auto.lastSentPrompt = errPrompt;
                 auto.lastSentAtts = [];
                 _bridgeLastDispatchedPrompt = errPrompt;
@@ -18627,7 +18719,17 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
             _bridgeDispatchSawReplying = true;
             if (_bridgeWatchdogTimer) { clearTimeout(_bridgeWatchdogTimer); _bridgeWatchdogTimer = null; }
             if (_bridgeConfirmTimer) { clearTimeout(_bridgeConfirmTimer); _bridgeConfirmTimer = null; }
+            if (_bridgeUnclosedPollTimer) { clearTimeout(_bridgeUnclosedPollTimer); _bridgeUnclosedPollTimer = null; }
             const last = turns[turns.length - 1];
+            const progLen = last ? ((last.markdown || last.text || '').length + String(last.thoughts || '').length) : 0;
+            if (auto.unclosedWaitActive) {
+                auto.unclosedLastProgressTs = performance.now();
+                if (progLen > (auto.unclosedLastLen || 0)) auto.unclosedLastLen = progLen;
+            }
+            if (auto.noPatchWaitActive) {
+                auto.noPatchLastProgressTs = performance.now();
+                if (progLen > (auto.noPatchLastLen || 0)) auto.noPatchLastLen = progLen;
+            }
             const isModelTail = Boolean(last && String(last.role || '').toLowerCase() === 'model');
             const mdLen = isModelTail ? (last.markdown || '').length : 0;
             const hasThoughts = Boolean(isModelTail && (last.has_thoughts || last.thoughts));
@@ -18656,7 +18758,18 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
         const lastTurn = turns[turns.length - 1];
         if (String(lastTurn.role || '').toLowerCase() !== 'model') return;
         const syncReason = String(state.sync_reason || '');
-        if (lastTurn.is_streaming && (state.tail_growing || !['reply_finished', 'sync_full', 'manual_sync'].includes(syncReason))) {
+        const replyMdRaw = String(lastTurn.markdown || lastTurn.text || '');
+        const progressLen = replyMdRaw.length + String(lastTurn.thoughts || '').length;
+        if (auto.unclosedWaitActive && (progressLen !== auto.unclosedLastLen || state.tail_growing)) {
+            auto.unclosedLastLen = progressLen;
+            auto.unclosedLastProgressTs = performance.now();
+        }
+        if (auto.noPatchWaitActive && (progressLen !== auto.noPatchLastLen || state.tail_growing)) {
+            auto.noPatchLastLen = progressLen;
+            auto.noPatchLastProgressTs = performance.now();
+        }
+
+        if (lastTurn.is_streaming && (state.tail_growing || syncReason !== 'reply_finished')) {
             if (!state.tail_growing && (performance.now() - _bridgeLastForcedSyncTs) > 1500) {
                 _bridgeLastForcedSyncTs = performance.now();
                 HongDouBridgeClient.sendCommand('sync_full', {}, tabId);
@@ -18664,57 +18777,152 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
             return;
         }
 
-        const replyMd = String(lastTurn.markdown || lastTurn.text || '').trim();
+        const replyMd = replyMdRaw.trim();
         if (!replyMd) return;
 
         const grew = (turns.length >= auto.baselineCount + 2)
             || (turns.length > auto.baselineCount && replyMd !== auto.lastModelSnap)
             || (auto.sawReplying && replyMd !== auto.lastModelSnap);
         if (!grew) return;
-        if (syncReason !== 'reply_finished' && !auto.sawReplying && !auto.waitedUnclosedOnce && turns.length < auto.baselineCount + 2) return;
+        if (syncReason !== 'reply_finished' && !auto.sawReplying && !auto.unclosedWaitActive && !auto.noPatchWaitActive && turns.length < auto.baselineCount + 2) return;
 
         auto.candidateMd = replyMd;
         auto.candidateTurns = turns;
         if (_bridgeConfirmTimer) clearTimeout(_bridgeConfirmTimer);
-        _bridgeConfirmTimer = setTimeout(() => _onBridgeConfirmStable(), syncReason === 'reply_finished' ? 80 : 650);
+        const confirmDelay = (auto.unclosedWaitActive || auto.noPatchWaitActive)
+            ? 250
+            : (syncReason === 'reply_finished' ? 220 : 800);
+        _bridgeConfirmTimer = setTimeout(() => _onBridgeConfirmStable(), confirmDelay);
     }
 
-    function _onBridgeConfirmStable() {
+    function _scheduleBridgeStreamPoll(auto, waitMs = 2000) {
+        if (_bridgeUnclosedPollTimer) clearTimeout(_bridgeUnclosedPollTimer);
+        _bridgeUnclosedPollTimer = setTimeout(() => {
+            _bridgeUnclosedPollTimer = null;
+            if (!_bridgeAutoState || _bridgeAutoState !== auto || auto.phase !== 'step2_waiting') return;
+            HongDouBridgeClient.sendCommand('sync_full', {}, auto.tabId);
+            if (_bridgeConfirmTimer) clearTimeout(_bridgeConfirmTimer);
+            _bridgeConfirmTimer = setTimeout(() => _onBridgeConfirmStable(), 450);
+        }, waitMs);
+    }
+
+    function _onBridgeConfirmStable(forceEvaluate = false) {
         const auto = _bridgeAutoState;
         if (!auto) return;
         const st = HongDouBridgeClient.activeState || {};
-        if (st.is_replying) return;
+        const tab = HongDouBridgeClient.getActiveTab();
+        const stillStreamingTab = Boolean(st.is_replying || st.tail_growing || (tab && (tab.is_replying || tab.tail_growing)));
+        if (st.is_replying && !forceEvaluate) return;
+
         const turns = Array.isArray(st.turns) ? st.turns : (auto.candidateTurns || []);
         if (!turns.length) return;
         const lastTurn = turns[turns.length - 1];
-        if (String(lastTurn.role || '').toLowerCase() !== 'model' || lastTurn.is_streaming) return;
-        const replyMd = String(lastTurn.markdown || lastTurn.text || '').trim();
-        if (!replyMd) return;
-        if (replyMd !== auto.candidateMd) {
-            auto.candidateMd = replyMd;
-            auto.candidateTurns = turns;
-            _bridgeConfirmTimer = setTimeout(_onBridgeConfirmStable, 650);
+        if (String(lastTurn.role || '').toLowerCase() !== 'model') return;
+        if (lastTurn.is_streaming && !forceEvaluate) {
+            _scheduleBridgeStreamPoll(auto, 1500);
             return;
         }
 
+        const replyMd = String(lastTurn.markdown || lastTurn.text || '').trim();
+        if (!replyMd) return;
+        const progressLen = replyMd.length + String(lastTurn.thoughts || '').length;
+
+        if (!forceEvaluate && replyMd !== auto.candidateMd && !auto.unclosedWaitActive && !auto.noPatchWaitActive) {
+            auto.candidateMd = replyMd;
+            auto.candidateTurns = turns;
+            _bridgeConfirmTimer = setTimeout(() => _onBridgeConfirmStable(false), 750);
+            return;
+        }
+        auto.candidateMd = replyMd;
+        auto.candidateTurns = turns;
+
         if (auto.phase === 'step1_waiting') {
+            if (_bridgeUnclosedPollTimer) { clearTimeout(_bridgeUnclosedPollTimer); _bridgeUnclosedPollTimer = null; }
             _runBridgeStep1Done(auto, turns, replyMd);
-        } else if (auto.phase === 'step2_waiting') {
-            const masked = _stripBridgeInlineBackticks(replyMd.replace(new RegExp('<!\\[' + 'CDATA\\[[\\s\\S]*?\\]' + ']>', 'g'), ' '));
-            const { unclosed: aiderUnclosed } = _extractBridgeAiderBlocks(replyMd);
-            const pOpenRe = new RegExp('<' + 'patches(?:\\s[^>]*)?>', 'i');
-            const pCloseRe = new RegExp('<' + '\\/patches>', 'i');
-            if (((pOpenRe.test(masked) && !pCloseRe.test(masked)) || aiderUnclosed) && !auto.waitedUnclosedOnce) {
-                auto.waitedUnclosedOnce = true;
-                _setBridgeStatusCard('Waiting for closing patch markers from Chrome...', {
-                    mode: 'loading',
-                    eyebrow: 'BRIDGE · FINALIZING STREAM',
-                    step: 2,
-                    actions: [{ label: 'Stop', cls: 'danger', onClick: () => cancelBridgeAutomation(true) }]
-                });
-                HongDouBridgeClient.sendCommand('sync_full', {}, auto.tabId);
-                return;
+            return;
+        }
+
+        if (auto.phase === 'step2_waiting') {
+            const now = performance.now();
+            if (!forceEvaluate && _hasUnclosedBridgeOutput(replyMd)) {
+                auto.noPatchWaitActive = false;
+                if (!auto.unclosedWaitActive) {
+                    auto.unclosedWaitActive = true;
+                    auto.unclosedWaitStartTs = now;
+                    auto.unclosedLastProgressTs = now;
+                    auto.unclosedLastLen = progressLen;
+                } else if (progressLen !== auto.unclosedLastLen) {
+                    auto.unclosedLastLen = progressLen;
+                    auto.unclosedLastProgressTs = now;
+                }
+                if (stillStreamingTab) {
+                    auto.unclosedLastProgressTs = now;
+                }
+                const idleMs = now - Number(auto.unclosedLastProgressTs || now);
+                const UNCLOSED_IDLE_MS = 12000;
+                if (stillStreamingTab || idleMs < UNCLOSED_IDLE_MS) {
+                    const kb = (replyMd.length / 1024).toFixed(1);
+                    const remSec = Math.max(1, Math.ceil((UNCLOSED_IDLE_MS - idleMs) / 1000));
+                    _setBridgeStatusCard(
+                        stillStreamingTab
+                            ? `Streaming <patches> in Chrome (${kb} KB)...`
+                            : `Waiting for AI to finish </patches> (${kb} KB · ${remSec}s)...`,
+                        {
+                            mode: 'loading',
+                            eyebrow: 'BRIDGE · WAITING FOR </patches>',
+                            step: 2,
+                            meta: 'Detected open patch tags — holding validation until stream completes',
+                            actions: [
+                                { label: 'Check Now', cls: 'primary', onClick: () => { HongDouBridgeClient.sendCommand('sync_full', {}, auto.tabId); } },
+                                { label: 'Stop', cls: 'danger', onClick: () => cancelBridgeAutomation(true) }
+                            ]
+                        }
+                    );
+                    _scheduleBridgeStreamPoll(auto, 2000);
+                    return;
+                }
+            } else if (!forceEvaluate && !_hasAnyPatchMarkers(replyMd)) {
+                const plan = _parseBridgePromptPlan(replyMd, '', auto.currentPromptNum);
+                if (!plan.done) {
+                    if (!auto.noPatchWaitActive) {
+                        auto.noPatchWaitActive = true;
+                        auto.noPatchWaitStartTs = now;
+                        auto.noPatchLastProgressTs = now;
+                        auto.noPatchLastLen = progressLen;
+                    } else if (progressLen !== auto.noPatchLastLen) {
+                        auto.noPatchLastLen = progressLen;
+                        auto.noPatchLastProgressTs = now;
+                    }
+                    if (stillStreamingTab) {
+                        auto.noPatchLastProgressTs = now;
+                    }
+                    const idleMs = now - Number(auto.noPatchLastProgressTs || now);
+                    const NO_PATCH_IDLE_MS = 5500;
+                    if (stillStreamingTab || idleMs < NO_PATCH_IDLE_MS) {
+                        const remSec = Math.max(1, Math.ceil((NO_PATCH_IDLE_MS - idleMs) / 1000));
+                        _setBridgeStatusCard(
+                            stillStreamingTab
+                                ? `AI is generating response in Chrome (${(replyMd.length / 1024).toFixed(1)} KB)...`
+                                : `Waiting for <patches> block from Chrome (${remSec}s)...`,
+                            {
+                                mode: 'loading',
+                                eyebrow: 'BRIDGE · WAITING FOR PATCHES',
+                                step: 2,
+                                actions: [
+                                    { label: 'Evaluate Now', cls: 'primary', onClick: () => _onBridgeConfirmStable(true) },
+                                    { label: 'Stop', cls: 'danger', onClick: () => cancelBridgeAutomation(true) }
+                                ]
+                            }
+                        );
+                        _scheduleBridgeStreamPoll(auto, 1800);
+                        return;
+                    }
+                }
             }
+
+            if (_bridgeUnclosedPollTimer) { clearTimeout(_bridgeUnclosedPollTimer); _bridgeUnclosedPollTimer = null; }
+            auto.unclosedWaitActive = false;
+            auto.noPatchWaitActive = false;
             auto.waitedUnclosedOnce = false;
             _runBridgeStep3Apply(auto, turns, replyMd);
         }
@@ -18735,6 +18943,16 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
                 }
                 if (_bridgeShowingWatchdog && (tab.is_replying || tab.tail_growing || Number(tab.turn_count || 0) > _bridgeBaselineHbTurns)) {
                     _autoDismissBridgeWatchdog();
+                }
+                if (_bridgeAutoState && ['step1_waiting', 'step2_waiting'].includes(_bridgeAutoState.phase)) {
+                    const hbTail = Number(tab.tail_len || 0);
+                    const tailChanged = hbTail !== Number(_bridgeAutoState.lastHbTailLen || 0);
+                    _bridgeAutoState.lastHbTailLen = hbTail;
+                    if (tab.is_replying || tab.tail_growing || tailChanged) {
+                        const nowTs = performance.now();
+                        if (_bridgeAutoState.unclosedWaitActive) _bridgeAutoState.unclosedLastProgressTs = nowTs;
+                        if (_bridgeAutoState.noPatchWaitActive) _bridgeAutoState.noPatchLastProgressTs = nowTs;
+                    }
                 }
                 if ((tab.is_replying || tab.tail_growing || Number(tab.turn_count || 0) > _bridgeBaselineHbTurns) && _bridgeAwaitingDispatch) {
                     _bridgeDispatchSawReplying = true;

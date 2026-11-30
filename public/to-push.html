@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<!-- HongDou | 红豆 v2.3.11 -->
-<!-- MULTI-STEP BUILD PLAN (3 PROMPTS) — COMPLETE -->
+<!-- HongDou | 红豆 v2.3.14 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -754,6 +753,64 @@
         .bridge-new-item span { font-size: 10px; color: #a1a1aa; font-weight: 500; }
         .bridge-new-item:hover span { color: #e0e7ff; }
 
+        #bridge-keepalive-panel {
+            display: none; flex-direction: column; gap: 6px; width: 100%;
+            padding: 8px 9px; border-radius: 7px; box-sizing: border-box;
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            font-size: 10.5px;
+        }
+        #bridge-keepalive-panel.visible { display: flex; }
+        .bridge-ka-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
+        }
+        .bridge-ka-title {
+            font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+            color: #94a3b8; white-space: nowrap;
+        }
+        .bridge-ka-actions {
+            display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+        }
+        .bridge-ka-btn {
+            height: 22px; padding: 0 7px; border-radius: 4px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(255, 255, 255, 0.06); color: #e2e8f0;
+            font-size: 10px; font-weight: 700; cursor: pointer;
+            transition: all 0.15s ease-out; white-space: nowrap;
+        }
+        .bridge-ka-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.5); color: #ffffff; }
+        .bridge-ka-btn:active { transform: scale(0.95); }
+        .bridge-ka-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45); }
+        .bridge-ka-btn.ok { background: rgba(16, 185, 129, 0.25); border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7; }
+        .bridge-ka-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
+            padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .bridge-ka-meta {
+            display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+        }
+        .bridge-ka-dot {
+            width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+            background: #64748b; transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .bridge-ka-dot.is-on { background: #10b981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.75); }
+        .bridge-ka-dot.is-warn { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.75); }
+        .bridge-ka-dot.is-off { background: #64748b; }
+        .bridge-ka-text {
+            display: flex; flex-direction: column; min-width: 0; flex: 1;
+        }
+        .bridge-ka-name {
+            font-size: 10.5px; font-weight: 700; color: #f1f5f9;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .bridge-ka-badge {
+            font-family: 'SF Mono', Monaco, Consolas, monospace; font-variant-numeric: tabular-nums;
+            font-size: 9.5px; color: #94a3b8;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .bridge-ka-badge.is-on { color: #6ee7b7; }
+        .bridge-ka-badge.is-warn { color: #fcd34d; }
+
         #bridge-live-status {
             display: none; flex-direction: column; gap: 7px; padding: 9px 10px 0 10px;
             border-radius: 8px; background: rgba(15, 23, 42, 0.82);
@@ -996,7 +1053,7 @@
                     </select>
                 </div>
 
-                <button type="button" id="btn-bridge-script" class="action-button bridge-script-btn" style="display: none;" onclick="copyBridgeUserscript()" title="Copy Tampermonkey Bridge Script (v2.11.4) to clipboard">Script</button>
+                <button type="button" id="btn-bridge-script" class="action-button bridge-script-btn" style="display: none;" onclick="copyBridgeUserscript()" title="Copy Tampermonkey Bridge Script (v2.11.6) to clipboard">Script</button>
                 <div id="bridge-skills-toggle-container" style="display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 5px; background: rgba(0,0,0,0.3); box-sizing: border-box;" title="Include Step 1 Skills screening &amp; active skills in Bridge upgrades (auto-on on Reset, auto-off after initial build to save a prompt)">
                     <span style="font-size: 9px; font-weight: bold; color: #ccc; line-height: 1; white-space: nowrap;">Skills</span>
                     <label class="toggle-switch" style="margin-left: 0;">
@@ -1022,6 +1079,42 @@
                 <select id="bridge-tab-select" class="bridge-tab-select" onchange="onBridgeTabSelected(this.value)" title="Select which open Chrome LLM tab to bridge with">
                     <option value="">Waiting for Tampermonkey...</option>
                 </select>
+            </div>
+
+            <div id="bridge-keepalive-panel" aria-label="Window Keep-Awake Controls">
+                <div class="bridge-ka-head">
+                    <span class="bridge-ka-title">Keep-Awake</span>
+                    <div class="bridge-ka-actions">
+                        <button type="button" id="btn-bridge-wake" class="bridge-ka-btn" onclick="wakeBridgeWindows()" title="Wake &amp; reconnect both Studio and Chrome LLM tabs">Wake</button>
+                        <button type="button" id="btn-bridge-popout" class="bridge-ka-btn" onclick="popOutBridgeLlmWindow()" title="Pop out active LLM chat into a separate window to avoid background tab throttling">Pop Out</button>
+                    </div>
+                </div>
+                <div class="bridge-ka-row">
+                    <div class="bridge-ka-meta">
+                        <span id="bridge-ka-studio-dot" class="bridge-ka-dot"></span>
+                        <div class="bridge-ka-text">
+                            <span class="bridge-ka-name">Studio Window</span>
+                            <span id="bridge-ka-studio-badge" class="bridge-ka-badge">Checking...</span>
+                        </div>
+                    </div>
+                    <label class="toggle-switch" title="Keep this HongDou Studio tab awake (Web Lock, WebRTC, Worker, Audio, Wake Lock)">
+                        <input type="checkbox" id="bridge-studio-keepalive-toggle" checked onchange="handleBridgeStudioKeepAliveToggle(this.checked)">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="bridge-ka-row">
+                    <div class="bridge-ka-meta">
+                        <span id="bridge-ka-llm-dot" class="bridge-ka-dot"></span>
+                        <div class="bridge-ka-text">
+                            <span class="bridge-ka-name">Chrome LLM Window</span>
+                            <span id="bridge-ka-llm-badge" class="bridge-ka-badge">No tab linked</span>
+                        </div>
+                    </div>
+                    <label class="toggle-switch" title="Keep Chrome LLM tab awake &amp; unthrottled in background">
+                        <input type="checkbox" id="bridge-llm-keepalive-toggle" checked onchange="handleBridgeLlmKeepAliveToggle(this.checked)">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
             </div>
 
             <div id="bridge-live-status">
@@ -4510,6 +4603,7 @@ ${getDesignSystemPromptNote()}
         const bridgeSkillsContainer = document.getElementById('bridge-skills-toggle-container');
         const bridgeScriptBtn = document.getElementById('btn-bridge-script');
         const bridgeTabRow = document.getElementById('bridge-tab-row');
+        const bridgeKeepAlivePanel = document.getElementById('bridge-keepalive-panel');
         const bridgeLiveStatus = document.getElementById('bridge-live-status');
         const upgradeBtn = document.getElementById('manual-upgrade-btn');
 
@@ -4533,7 +4627,9 @@ ${getDesignSystemPromptNote()}
             if (bridgeScriptBtn) bridgeScriptBtn.style.display = 'none';
             if (bridgeSkillsContainer) bridgeSkillsContainer.style.display = 'none';
             if (bridgeTabRow) bridgeTabRow.style.display = 'none';
+            if (bridgeKeepAlivePanel) bridgeKeepAlivePanel.classList.remove('visible');
             if (bridgeLiveStatus) bridgeLiveStatus.classList.remove('visible');
+            if (typeof HongDouStudioKeepAlive !== 'undefined') HongDouStudioKeepAlive.sync(false);
             if (usageTracker) usageTracker.style.display = 'block';
             if (skillsToolbar) skillsToolbar.style.display = 'none';
             if (apiKey && apiKeyInput && !apiKeyInput.value) apiKeyInput.value = apiKey;
@@ -4550,8 +4646,13 @@ ${getDesignSystemPromptNote()}
             if (bridgeScriptBtn) bridgeScriptBtn.style.display = 'inline-flex';
             if (bridgeSkillsContainer) bridgeSkillsContainer.style.display = 'flex';
             if (bridgeTabRow) bridgeTabRow.style.display = 'flex';
+            if (bridgeKeepAlivePanel) bridgeKeepAlivePanel.classList.add('visible');
             if (usageTracker) usageTracker.style.display = 'none';
             if (skillsToolbar) skillsToolbar.style.display = 'none';
+            if (typeof HongDouStudioKeepAlive !== 'undefined' && typeof isBridgeStudioKeepAliveEnabled === 'function') {
+                HongDouStudioKeepAlive.sync(isBridgeStudioKeepAliveEnabled());
+            }
+            if (typeof renderBridgeKeepAliveUI === 'function') renderBridgeKeepAliveUI();
             if (typeof refreshBridgeLiveStatusVisibility === 'function') refreshBridgeLiveStatusVisibility();
             if (typeof syncBridgeButtonState === 'function') syncBridgeButtonState();
             if (typeof pingHongDouBridgeHost === 'function') pingHongDouBridgeHost();
@@ -4573,7 +4674,9 @@ ${getDesignSystemPromptNote()}
             if (bridgeScriptBtn) bridgeScriptBtn.style.display = 'none';
             if (bridgeSkillsContainer) bridgeSkillsContainer.style.display = 'none';
             if (bridgeTabRow) bridgeTabRow.style.display = 'none';
+            if (bridgeKeepAlivePanel) bridgeKeepAlivePanel.classList.remove('visible');
             if (bridgeLiveStatus) bridgeLiveStatus.classList.remove('visible');
+            if (typeof HongDouStudioKeepAlive !== 'undefined') HongDouStudioKeepAlive.sync(false);
             if (usageTracker) usageTracker.style.display = 'none';
             if (skillsToolbar) skillsToolbar.style.display = 'flex';
             if (upgradeBtn && !upgradeBtn.disabled) {
@@ -12531,8 +12634,8 @@ RULES:
 // ==UserScript==
 // @name         HongDouSG Bridge
 // @namespace    http://tampermonkey.net/
-// @version      2.11.4
-// @description  Dual-transport two-way delta bridge (Python HTTP + HongDou GM Storage Relay), Quick Delete & Send Markdown to Google Docs, Clear/New Chat & Download Markdown toolbar, and finish bell chime for aistudio.google.com, gemini.google.com, claude.ai, and chatgpt.com.
+// @version      2.11.6
+// @description  Dual-transport two-way delta bridge (Python HTTP + HongDou GM Storage Relay) with full anti-sleep & background focus guard (Web Lock, WebRTC, sub-audible AudioContext, Worker tick, visibility/rAF unblocker), Quick Delete & Send Markdown to Google Docs, Clear/New Chat toolbar, and finish bell chime for aistudio.google.com, gemini.google.com, claude.ai, and chatgpt.com.
 // @match        https://aistudio.google.com/*
 // @match        https://gemini.google.com/*
 // @match        https://claude.ai/*
@@ -12564,7 +12667,7 @@ RULES:
     'use strict';
     if (window.self !== window.top) return;
 
-    const CLIENT_VERSION = '2.11.4';
+    const CLIENT_VERSION = '2.11.6';
     const STORAGE_KEY = 'ais_pending_gdoc_payload_v1';
     const LAST_PROMPT_STORAGE_KEY = 'tm_sb_last_prompt_v1';
     const BRIDGE_PORT_STORAGE_KEY = 'sb_ais_bridge_port_v1';
@@ -12574,6 +12677,7 @@ RULES:
     const HD_KEYS = {
         HOST_HB: 'hd_host_heartbeat_v1',
         ACTIVE_TAB: 'hd_host_active_tab_v1',
+        WAKE_PING: 'hd_wake_ping_v1',
         TAB_HB: 'hd_tab_hb_',
         TAB_STATE: 'hd_tab_state_',
         TAB_CMD: 'hd_tab_cmd_',
@@ -12600,11 +12704,341 @@ RULES:
         bootHongDouHostRelay();
     }
 
+    function createKeepAliveController(tagPrefix, opts = {}) {
+        const spoofFocus = Boolean(opts.spoofFocus);
+        let active = false;
+        let focusSpoofEnabled = spoofFocus;
+        let audioEnabled = true;
+        let releaseLock = null;
+        let pc1 = null;
+        let pc2 = null;
+        let dc = null;
+        let dcPingTimer = null;
+        let wakeLock = null;
+        let audioCtx = null;
+        let audioOsc = null;
+        let worker = null;
+        let workerUrl = '';
+        let tickCallback = typeof opts.onTick === 'function' ? opts.onTick : null;
+        let focusGuardInstalled = false;
+        let rafPatched = false;
+        let origRaf = null;
+        let origCaf = null;
+        const instanceId = `${tagPrefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+        const pageWin = (typeof unsafeWindow !== 'undefined') ? unsafeWindow : window;
+        const pageDoc = (pageWin && pageWin.document) ? pageWin.document : document;
+        const origHiddenDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden') || Object.getOwnPropertyDescriptor(pageDoc, 'hidden');
+        const origVisDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState') || Object.getOwnPropertyDescriptor(pageDoc, 'visibilityState');
+        const origHasFocusFn = pageDoc.hasFocus ? pageDoc.hasFocus.bind(pageDoc) : (() => true);
+
+        function getRealVisibilityState() {
+            try {
+                if (origVisDesc && typeof origVisDesc.get === 'function') return origVisDesc.get.call(pageDoc);
+            } catch (_) {}
+            return 'visible';
+        }
+
+        function getRealHasFocus() {
+            try { return Boolean(origHasFocusFn()); } catch (_) { return false; }
+        }
+
+        function acquireWebLock() {
+            if (!active || releaseLock || !navigator.locks || typeof navigator.locks.request !== 'function') return;
+            try {
+                navigator.locks.request(`hd_keepalive_${instanceId}`, { mode: 'shared' }, () => new Promise((resolve) => {
+                    releaseLock = resolve;
+                    if (!active) {
+                        releaseLock = null;
+                        resolve();
+                    }
+                })).catch(() => {});
+            } catch (_) {}
+        }
+
+        function teardownWebRtc() {
+            if (dcPingTimer) { clearInterval(dcPingTimer); dcPingTimer = null; }
+            try { if (dc) dc.close(); } catch (_) {}
+            try { if (pc1) pc1.close(); } catch (_) {}
+            try { if (pc2) pc2.close(); } catch (_) {}
+            dc = null;
+            pc1 = null;
+            pc2 = null;
+        }
+
+        async function startWebRtcLoopback() {
+            if (!active || pc1 || typeof RTCPeerConnection !== 'function') return;
+            try {
+                pc1 = new RTCPeerConnection({ iceServers: [] });
+                pc2 = new RTCPeerConnection({ iceServers: [] });
+                dc = pc1.createDataChannel('hd-keepalive', { ordered: false });
+                pc1.onicecandidate = (e) => { if (e.candidate && pc2) pc2.addIceCandidate(e.candidate).catch(() => {}); };
+                pc2.onicecandidate = (e) => { if (e.candidate && pc1) pc1.addIceCandidate(e.candidate).catch(() => {}); };
+                pc2.ondatachannel = (e) => {
+                    if (e.channel) {
+                        e.channel.onmessage = () => {
+                            if (active && typeof tickCallback === 'function') {
+                                try { tickCallback(); } catch (_) {}
+                            }
+                        };
+                    }
+                };
+
+                const handleState = () => {
+                    if (!active || !pc1) return;
+                    if (pc1.iceConnectionState === 'failed' || pc1.iceConnectionState === 'closed') {
+                        teardownWebRtc();
+                        setTimeout(() => { if (active) startWebRtcLoopback(); }, 3000);
+                    }
+                };
+                pc1.oniceconnectionstatechange = handleState;
+
+                const offer = await pc1.createOffer();
+                if (!active || !pc1 || !pc2) return;
+                await pc1.setLocalDescription(offer);
+                await pc2.setRemoteDescription(offer);
+                const answer = await pc2.createAnswer();
+                if (!active || !pc1 || !pc2) return;
+                await pc2.setLocalDescription(answer);
+                await pc1.setRemoteDescription(answer);
+
+                dcPingTimer = setInterval(() => {
+                    if (!active) return;
+                    if (dc && dc.readyState === 'open' && dc.bufferedAmount < 1024) {
+                        try { dc.send('k'); } catch (_) {}
+                    }
+                }, 4000);
+            } catch (_) {
+                teardownWebRtc();
+            }
+        }
+
+        function startAudioKeepAlive() {
+            if (!active || !audioEnabled) return;
+            try {
+                const AC = pageWin.AudioContext || pageWin.webkitAudioContext || window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) {
+                    audioCtx = new AC();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = 1;
+                    gain.gain.value = 0.00005;
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    audioOsc = osc;
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (_) {}
+        }
+
+        function stopAudioKeepAlive() {
+            try { if (audioOsc) audioOsc.stop(); } catch (_) {}
+            try { if (audioCtx) audioCtx.close(); } catch (_) {}
+            audioOsc = null;
+            audioCtx = null;
+        }
+
+        function startWorkerHeartbeat() {
+            if (!active || worker || typeof Worker !== 'function' || typeof Blob !== 'function') return;
+            try {
+                const code = 'setInterval(function(){ postMessage(1); }, 1800);';
+                workerUrl = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+                worker = new Worker(workerUrl);
+                worker.onmessage = () => {
+                    if (!active) return;
+                    if (dc && dc.readyState === 'open' && dc.bufferedAmount < 1024) {
+                        try { dc.send('w'); } catch (_) {}
+                    }
+                    if (typeof tickCallback === 'function') {
+                        try { tickCallback(); } catch (_) {}
+                    }
+                };
+            } catch (_) {
+                if (workerUrl) { try { URL.revokeObjectURL(workerUrl); } catch (_) {} workerUrl = ''; }
+                worker = null;
+            }
+        }
+
+        function stopWorkerHeartbeat() {
+            try { if (worker) worker.terminate(); } catch (_) {}
+            if (workerUrl) { try { URL.revokeObjectURL(workerUrl); } catch (_) {} }
+            worker = null;
+            workerUrl = '';
+        }
+
+        function onCaptureVisibility(e) {
+            if (active && focusSpoofEnabled && getRealVisibilityState() === 'hidden') {
+                try { e.stopImmediatePropagation(); } catch (_) {}
+            }
+        }
+
+        function installFocusAndRafGuard() {
+            if (!spoofFocus || focusGuardInstalled) return;
+            focusGuardInstalled = true;
+            const docs = pageDoc === document ? [document] : [pageDoc, document];
+            docs.forEach((d) => {
+                try {
+                    Object.defineProperty(d, 'hidden', {
+                        configurable: true,
+                        get: () => (active && focusSpoofEnabled) ? false : Boolean(origHiddenDesc && origHiddenDesc.get ? origHiddenDesc.get.call(d) : false)
+                    });
+                } catch (_) {}
+                try {
+                    Object.defineProperty(d, 'visibilityState', {
+                        configurable: true,
+                        get: () => (active && focusSpoofEnabled) ? 'visible' : (origVisDesc && origVisDesc.get ? origVisDesc.get.call(d) : 'visible')
+                    });
+                } catch (_) {}
+                try {
+                    Object.defineProperty(d, 'hasFocus', {
+                        configurable: true,
+                        value: () => (active && focusSpoofEnabled) ? true : getRealHasFocus()
+                    });
+                } catch (_) {}
+                d.addEventListener('visibilitychange', onCaptureVisibility, true);
+            });
+
+            if (!rafPatched && pageWin && typeof pageWin.requestAnimationFrame === 'function') {
+                try {
+                    rafPatched = true;
+                    origRaf = pageWin.requestAnimationFrame.bind(pageWin);
+                    origCaf = pageWin.cancelAnimationFrame.bind(pageWin);
+                    let nextId = 900000000;
+                    const pending = new Map();
+                    pageWin.requestAnimationFrame = function (cb) {
+                        if (!active || !focusSpoofEnabled || getRealVisibilityState() === 'visible') {
+                            return origRaf(cb);
+                        }
+                        const id = ++nextId;
+                        let fired = false;
+                        const nativeId = origRaf((ts) => {
+                            if (fired) return;
+                            fired = true;
+                            const rec = pending.get(id);
+                            if (rec) { clearTimeout(rec.timer); pending.delete(id); }
+                            cb(ts);
+                        });
+                        const timer = setTimeout(() => {
+                            if (fired) return;
+                            fired = true;
+                            pending.delete(id);
+                            try { origCaf(nativeId); } catch (_) {}
+                            cb(performance.now());
+                        }, 50);
+                        pending.set(id, { timer, nativeId });
+                        return id;
+                    };
+                    pageWin.cancelAnimationFrame = function (id) {
+                        const rec = pending.get(id);
+                        if (rec) {
+                            clearTimeout(rec.timer);
+                            pending.delete(id);
+                            try { origCaf(rec.nativeId); } catch (_) {}
+                            return;
+                        }
+                        return origCaf(id);
+                    };
+                } catch (_) {}
+            }
+        }
+
+        async function acquireScreenWakeLock() {
+            if (!active || getRealVisibilityState() !== 'visible' || wakeLock || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', () => { wakeLock = null; });
+            } catch (_) {}
+        }
+
+        function onUserGesture() {
+            if (!active) return;
+            startAudioKeepAlive();
+            if (getRealVisibilityState() === 'visible') acquireScreenWakeLock();
+        }
+
+        function onVisibilityOrFocus() {
+            if (!active) return;
+            acquireWebLock();
+            if (!pc1) startWebRtcLoopback();
+            startAudioKeepAlive();
+            if (getRealVisibilityState() === 'visible') acquireScreenWakeLock();
+        }
+
+        return {
+            start() {
+                if (active) return;
+                active = true;
+                installFocusAndRafGuard();
+                acquireWebLock();
+                startWebRtcLoopback();
+                startWorkerHeartbeat();
+                startAudioKeepAlive();
+                acquireScreenWakeLock();
+                document.addEventListener('visibilitychange', onVisibilityOrFocus);
+                window.addEventListener('focus', onVisibilityOrFocus);
+                document.addEventListener('resume', onVisibilityOrFocus);
+                window.addEventListener('pointerdown', onUserGesture, { capture: true, passive: true });
+                window.addEventListener('keydown', onUserGesture, { capture: true, passive: true });
+            },
+            stop() {
+                if (!active) return;
+                active = false;
+                document.removeEventListener('visibilitychange', onVisibilityOrFocus);
+                window.removeEventListener('focus', onVisibilityOrFocus);
+                document.removeEventListener('resume', onVisibilityOrFocus);
+                window.removeEventListener('pointerdown', onUserGesture, true);
+                window.removeEventListener('keydown', onUserGesture, true);
+                if (releaseLock) { try { releaseLock(); } catch (_) {} releaseLock = null; }
+                teardownWebRtc();
+                stopWorkerHeartbeat();
+                stopAudioKeepAlive();
+                if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
+            },
+            nudge() {
+                if (!active) return;
+                acquireWebLock();
+                if (!pc1) startWebRtcLoopback();
+                if (!worker) startWorkerHeartbeat();
+                startAudioKeepAlive();
+                if (getRealVisibilityState() === 'visible') acquireScreenWakeLock();
+            },
+            setOptions(next = {}) {
+                if (typeof next.spoofFocus === 'boolean') focusSpoofEnabled = next.spoofFocus;
+                if (typeof next.audio === 'boolean') {
+                    audioEnabled = next.audio;
+                    if (audioEnabled && active) startAudioKeepAlive();
+                    else if (!audioEnabled) stopAudioKeepAlive();
+                }
+            },
+            onTick(fn) { tickCallback = typeof fn === 'function' ? fn : null; },
+            getRealVisibilityState,
+            getRealHasFocus,
+            getStatus() {
+                return {
+                    active,
+                    lock: Boolean(releaseLock),
+                    webrtc: Boolean(dc && dc.readyState === 'open'),
+                    wakeLock: Boolean(wakeLock),
+                    audio: Boolean(audioCtx && audioCtx.state === 'running'),
+                    worker: Boolean(worker),
+                    focusGuard: Boolean(focusGuardInstalled && focusSpoofEnabled)
+                };
+            }
+        };
+    }
+
     function bootProvider(helpers) {
+        const keepAlive = createKeepAliveController(`llm_${helpers.provider || 'tab'}`, { spoofFocus: true });
+        keepAlive.start();
         initQuickActions(helpers);
         initToolbarButtons(helpers);
         initResponsePing(helpers);
-        initStudioBridge(helpers);
+        initStudioBridge(helpers, keepAlive);
     }
 
     function bootHongDouHostRelay() {
@@ -12673,6 +13107,8 @@ RULES:
 
     function initHongDouHostRelay() {
         let disposed = false;
+        const hostKeepAlive = createKeepAliveController('host');
+        hostKeepAlive.start();
         const hostId = (crypto && crypto.randomUUID)
             ? crypto.randomUUID()
             : ('hd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8));
@@ -12711,22 +13147,23 @@ RULES:
             for (const k of keys) {
                 if (k.startsWith(HD_KEYS.ATT)) {
                     const att = await GM_getValue(k, null);
-                    if (att && (now - Number(att.ts || 0)) > 600000) GM_deleteValue(k);
+                    if (att && (now - Number(att.ts || 0)) > 1800000) GM_deleteValue(k);
                     continue;
                 }
                 if (!k.startsWith(HD_KEYS.TAB_HB)) continue;
                 const hb = await GM_getValue(k, null);
                 if (!hb || !hb.tab_id) continue;
                 const age = now - Number(hb.last_seen || 0);
-                if (age > 15000) {
-                    if (age > 60000) {
+                if (age > 1800000) {
+                    if (age > 3600000) {
                         const tid = hb.tab_id;
                         [HD_KEYS.TAB_HB, HD_KEYS.TAB_STATE, HD_KEYS.TAB_CMD, HD_KEYS.TAB_ACK, HD_KEYS.TAB_RES, HD_KEYS.TAB_EXP]
                             .forEach(p => GM_deleteValue(p + tid));
                     }
                     continue;
                 }
-                tabs.push(hb);
+                ensureTabValueListeners(hb.tab_id);
+                tabs.push({ ...hb, stale: age > 25000 });
             }
 
             const autoTabs = tabs
@@ -12752,7 +13189,8 @@ RULES:
 
             const tabsSig = JSON.stringify(enriched.map(t => [
                 t.tab_id, t.provider, t.title, t.turn_count, t.tail_len, t.tail_growing,
-                t.model, t.is_replying, t.rate_limited, t.error_message, t.is_active, t.client_version
+                t.model, t.is_replying, t.rate_limited, t.error_message, t.is_active, t.client_version,
+                t.stale, t.keep_alive
             ]));
             if (forceEmit || tabsSig !== lastTabsSig) {
                 lastTabsSig = tabsSig;
@@ -12806,11 +13244,17 @@ RULES:
             if (!tid || typeof GM_addValueChangeListener !== 'function' || watchedTabIds.has(tid)) return;
             watchedTabIds.add(tid);
             try {
+                GM_addValueChangeListener(HD_KEYS.TAB_HB + tid, () => {
+                    if (!disposed) scanAndEmit(false);
+                });
                 GM_addValueChangeListener(HD_KEYS.TAB_STATE + tid, () => {
-                    if (tid === currentActiveTabId) scanAndEmit(false);
+                    if (!disposed && tid === currentActiveTabId) scanAndEmit(false);
                 });
                 GM_addValueChangeListener(HD_KEYS.TAB_RES + tid, () => {
-                    if (tid === currentActiveTabId) scanAndEmit(false);
+                    if (!disposed && tid === currentActiveTabId) scanAndEmit(false);
+                });
+                GM_addValueChangeListener(HD_KEYS.TAB_EXP + tid, () => {
+                    if (!disposed && tid === currentActiveTabId) scanAndEmit(false);
                 });
             } catch (err) {
                 console.warn('[HongDou Bridge Relay] Listener bind error:', err);
@@ -12826,8 +13270,15 @@ RULES:
             msgQueue = msgQueue.then(async () => {
                 if (disposed) return;
                 if (msg.action === 'HOST_PING') {
+                    hostKeepAlive.nudge();
                     await writeHostHeartbeat();
-                    postToPage('TM_PONG', { version: CLIENT_VERSION });
+                    postToPage('TM_PONG', { version: CLIENT_VERSION, hostKeepAlive: hostKeepAlive.getStatus() });
+                    await scanAndEmit(true);
+                } else if (msg.action === 'WAKE_PING') {
+                    hostKeepAlive.nudge();
+                    await writeHostHeartbeat();
+                    await GM_setValue(HD_KEYS.WAKE_PING, { ts: Date.now(), hostId });
+                    if (currentActiveTabId) await enqueueCommand(currentActiveTabId, 'sync_full', {});
                     await scanAndEmit(true);
                 } else if (msg.action === 'SELECT_TAB') {
                     currentActiveTabId = msg.tabId || null;
@@ -12867,18 +13318,36 @@ RULES:
                 console.warn('[HongDou Bridge Relay] Active tab listener error:', err);
             }
         }
-        window.addEventListener('focus', () => { if (!disposed) { writeHostHeartbeat(); scanAndEmit(false); } });
-        document.addEventListener('visibilitychange', () => {
-            if (!disposed && document.visibilityState === 'visible') { writeHostHeartbeat(); scanAndEmit(false); }
-        });
+        const onHostWake = () => {
+            if (disposed) return;
+            writeHostHeartbeat();
+            scanAndEmit(true);
+        };
+        const onHostVis = () => {
+            if (!disposed && document.visibilityState === 'visible') onHostWake();
+        };
+        window.addEventListener('focus', onHostWake);
+        window.addEventListener('pageshow', onHostWake);
+        document.addEventListener('resume', onHostWake);
+        document.addEventListener('visibilitychange', onHostVis);
 
+        hostKeepAlive.onTick(() => {
+            if (disposed) return;
+            writeHostHeartbeat();
+            scanAndEmit(false);
+        });
         writeHostHeartbeat();
-        postToPage('TM_READY', { version: CLIENT_VERSION });
+        postToPage('TM_READY', { version: CLIENT_VERSION, hostKeepAlive: hostKeepAlive.getStatus() });
         scanAndEmit(true);
         const hbInterval = setInterval(writeHostHeartbeat, 1500);
         const scanInterval = setInterval(() => scanAndEmit(false), 450);
         return () => {
             disposed = true;
+            hostKeepAlive.stop();
+            window.removeEventListener('focus', onHostWake);
+            window.removeEventListener('pageshow', onHostWake);
+            document.removeEventListener('resume', onHostWake);
+            document.removeEventListener('visibilitychange', onHostVis);
             clearInterval(hbInterval);
             clearInterval(scanInterval);
         };
@@ -14291,7 +14760,7 @@ RULES:
         setInterval(check, 500);
     }
 
-    function initStudioBridge(helpers) {
+    function initStudioBridge(helpers, keepAliveCtrl = null) {
         const { sleep, showToast, waitForMenuItems, setOverlayHidden, closeAnyOpenMenu, getTurnElements, extractTurnParts, getTurnRole, isTurnStreaming, deleteTurn, clearAllTurns, sendTurnToGoogleDoc, getConversationTitle, getSystemInstructions, collectFullConversationMarkdown } = helpers;
 
         let tabId = sessionStorage.getItem('tm_sb_ais_tab_id');
@@ -14800,6 +15269,12 @@ RULES:
                         if (hongDouHostAlive) await GM_setValue(HD_KEYS.TAB_EXP + tabId, { tab_id: tabId, title: exp.title, url: location.href, markdown: exp.markdown, ts: Date.now() });
                     } else if (ctype === 'set_ping') {
                         bridgeRuntime.pingEnabled = Boolean(p.enabled);
+                    } else if (ctype === 'set_keep_alive') {
+                        if (keepAliveCtrl) {
+                            keepAliveCtrl.setOptions(p);
+                            keepAliveCtrl.nudge();
+                        }
+                        await sendHeartbeat();
                     } else if (ctype === 'set_model') {
                         if (typeof helpers.applyModelSelection === 'function') { await helpers.applyModelSelection(p.model); await pushState('settings_changed', false); }
                     }
@@ -14834,7 +15309,7 @@ RULES:
         async function checkHongDouHostStatus() {
             try {
                 const hb = await GM_getValue(HD_KEYS.HOST_HB, null);
-                hongDouHostAlive = Boolean(hb && (Date.now() - Number(hb.ts || 0)) < 120000);
+                hongDouHostAlive = Boolean(hb && (Date.now() - Number(hb.ts || 0)) < 1800000);
                 if (!hongDouHostAlive) {
                     isActiveTabInHongDou = false;
                     hdHasSentInitialFull = false;
@@ -14862,6 +15337,8 @@ RULES:
             const tailLen = lastTurn ? (lastTurn.textContent || '').length : 0;
             const replying = isCurrentlyReplying();
             const tailActive = Boolean(turnEls.length > 0 && (replying || (lastTurn && isTurnStreaming(lastTurn))) && (Date.now() - lastModelMutationTs) < 1800);
+            const realFocused = keepAliveCtrl ? keepAliveCtrl.getRealHasFocus() : document.hasFocus();
+            const realVisible = keepAliveCtrl ? (keepAliveCtrl.getRealVisibilityState() === 'visible') : (document.visibilityState === 'visible');
             const payload = {
                 tab_id: tabId, provider: helpers.provider,
                 supports_turn_delete: Boolean(helpers.supportsTurnDelete),
@@ -14871,7 +15348,8 @@ RULES:
                 title: getConversationTitle(), url: location.href, turn_count: turnEls.length,
                 tail_len: tailLen, tail_growing: tailActive, model: getSelectedModelLabel(),
                 is_replying: replying, rate_limited: errState.rate_limited, error_message: errState.error_message,
-                ping_enabled: bridgeRuntime.pingEnabled, tab_focused: document.hasFocus(), tab_visible: document.visibilityState === 'visible',
+                ping_enabled: bridgeRuntime.pingEnabled, tab_focused: realFocused, tab_visible: realVisible,
+                keep_alive: keepAliveCtrl ? keepAliveCtrl.getStatus() : null,
                 last_seen: Date.now()
             };
 
@@ -14966,10 +15444,29 @@ RULES:
         if (typeof GM_addValueChangeListener === 'function') {
             try { GM_addValueChangeListener(HD_KEYS.TAB_CMD + tabId, () => pollHongDouCommands()); } catch (_) {}
             try { GM_addValueChangeListener(HD_KEYS.ACTIVE_TAB, () => sendHeartbeat()); } catch (_) {}
+            try { GM_addValueChangeListener(HD_KEYS.HOST_HB, () => checkHongDouHostStatus()); } catch (_) {}
+            try {
+                GM_addValueChangeListener(HD_KEYS.WAKE_PING, () => {
+                    if (keepAliveCtrl) keepAliveCtrl.nudge();
+                    sendHeartbeat();
+                    if (isActiveTabInHongDou || isActiveTabInPython) pushState('manual_sync', true);
+                });
+            } catch (_) {}
         }
 
-        window.addEventListener('focus', () => sendHeartbeat());
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sendHeartbeat(); });
+        const onTabWake = () => {
+            if (keepAliveCtrl) keepAliveCtrl.nudge();
+            sendHeartbeat();
+            if (isActiveTabInHongDou || isActiveTabInPython) pushState('manual_sync', false);
+        };
+        if (keepAliveCtrl) keepAliveCtrl.onTick(() => sendHeartbeat());
+        window.addEventListener('focus', onTabWake);
+        window.addEventListener('pageshow', onTabWake);
+        document.addEventListener('resume', onTabWake);
+        document.addEventListener('visibilitychange', () => {
+            const realVis = keepAliveCtrl ? keepAliveCtrl.getRealVisibilityState() : document.visibilityState;
+            if (realVis === 'visible') onTabWake();
+        });
         setInterval(sendHeartbeat, 1400);
         setInterval(pollHongDouCommands, 350);
         sendHeartbeat();
@@ -14978,7 +15475,206 @@ RULES:
 })();
 </script>
 <script id="block-bridge-host">
-    const BRIDGE_MIN_TM_VERSION = '2.11.4';
+    const BRIDGE_MIN_TM_VERSION = '2.11.6';
+
+    const HongDouStudioKeepAlive = (() => {
+        let active = false;
+        let releaseLock = null;
+        let pc1 = null;
+        let pc2 = null;
+        let dc = null;
+        let dcPingTimer = null;
+        let wakeLock = null;
+        let audioCtx = null;
+        let audioOsc = null;
+        let worker = null;
+        let workerUrl = '';
+        let tickFn = null;
+        const instId = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+
+        function acquireLock() {
+            if (!active || releaseLock || !navigator.locks || typeof navigator.locks.request !== 'function') return;
+            try {
+                navigator.locks.request(`hd_studio_keepalive_${instId}`, { mode: 'shared' }, () => new Promise((resolve) => {
+                    releaseLock = resolve;
+                    if (!active) {
+                        releaseLock = null;
+                        resolve();
+                    }
+                })).catch(() => {});
+            } catch (_) {}
+        }
+
+        function teardownRtc() {
+            if (dcPingTimer) { clearInterval(dcPingTimer); dcPingTimer = null; }
+            try { if (dc) dc.close(); } catch (_) {}
+            try { if (pc1) pc1.close(); } catch (_) {}
+            try { if (pc2) pc2.close(); } catch (_) {}
+            dc = null; pc1 = null; pc2 = null;
+        }
+
+        async function startRtc() {
+            if (!active || pc1 || typeof RTCPeerConnection !== 'function') return;
+            try {
+                pc1 = new RTCPeerConnection({ iceServers: [] });
+                pc2 = new RTCPeerConnection({ iceServers: [] });
+                dc = pc1.createDataChannel('hd-studio-ka', { ordered: false });
+                pc1.onicecandidate = (e) => { if (e.candidate && pc2) pc2.addIceCandidate(e.candidate).catch(() => {}); };
+                pc2.onicecandidate = (e) => { if (e.candidate && pc1) pc1.addIceCandidate(e.candidate).catch(() => {}); };
+                pc2.ondatachannel = (e) => {
+                    if (e.channel) {
+                        e.channel.onmessage = () => {
+                            if (active && typeof tickFn === 'function') {
+                                try { tickFn(); } catch (_) {}
+                            }
+                        };
+                    }
+                };
+                pc1.oniceconnectionstatechange = () => {
+                    if (!active || !pc1) return;
+                    if (pc1.iceConnectionState === 'failed' || pc1.iceConnectionState === 'closed') {
+                        teardownRtc();
+                        setTimeout(() => { if (active) startRtc(); }, 3000);
+                    }
+                };
+                const offer = await pc1.createOffer();
+                if (!active || !pc1 || !pc2) return;
+                await pc1.setLocalDescription(offer);
+                await pc2.setRemoteDescription(offer);
+                const answer = await pc2.createAnswer();
+                if (!active || !pc1 || !pc2) return;
+                await pc2.setLocalDescription(answer);
+                await pc1.setRemoteDescription(answer);
+                dcPingTimer = setInterval(() => {
+                    if (active && dc && dc.readyState === 'open' && dc.bufferedAmount < 1024) {
+                        try { dc.send('k'); } catch (_) {}
+                    }
+                }, 4000);
+            } catch (_) {
+                teardownRtc();
+            }
+        }
+
+        function startAudio() {
+            if (!active) return;
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) {
+                    audioCtx = new AC();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = 1;
+                    gain.gain.value = 0.00005;
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    audioOsc = osc;
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            } catch (_) {}
+        }
+
+        function stopAudio() {
+            try { if (audioOsc) audioOsc.stop(); } catch (_) {}
+            try { if (audioCtx) audioCtx.close(); } catch (_) {}
+            audioOsc = null;
+            audioCtx = null;
+        }
+
+        function startWorker() {
+            if (!active || worker || typeof Worker !== 'function' || typeof Blob !== 'function') return;
+            try {
+                workerUrl = URL.createObjectURL(new Blob(['setInterval(function(){ postMessage(1); }, 2200);'], { type: 'application/javascript' }));
+                worker = new Worker(workerUrl);
+                worker.onmessage = () => {
+                    if (!active) return;
+                    if (dc && dc.readyState === 'open' && dc.bufferedAmount < 1024) {
+                        try { dc.send('w'); } catch (_) {}
+                    }
+                    if (typeof tickFn === 'function') {
+                        try { tickFn(); } catch (_) {}
+                    }
+                };
+            } catch (_) {
+                if (workerUrl) { try { URL.revokeObjectURL(workerUrl); } catch (_) {} workerUrl = ''; }
+                worker = null;
+            }
+        }
+
+        function stopWorker() {
+            try { if (worker) worker.terminate(); } catch (_) {}
+            if (workerUrl) { try { URL.revokeObjectURL(workerUrl); } catch (_) {} }
+            worker = null;
+            workerUrl = '';
+        }
+
+        async function acquireWakeLock() {
+            if (!active || document.visibilityState !== 'visible' || wakeLock || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', () => { wakeLock = null; });
+            } catch (_) {}
+        }
+
+        function onGesture() {
+            if (!active) return;
+            startAudio();
+            if (document.visibilityState === 'visible') acquireWakeLock();
+        }
+
+        function onWake() {
+            if (!active) return;
+            acquireLock();
+            if (!pc1) startRtc();
+            if (!worker) startWorker();
+            startAudio();
+            if (document.visibilityState === 'visible') acquireWakeLock();
+        }
+
+        return {
+            sync(shouldRun) {
+                if (shouldRun && !active) {
+                    active = true;
+                    acquireLock();
+                    startRtc();
+                    startWorker();
+                    startAudio();
+                    acquireWakeLock();
+                    document.addEventListener('visibilitychange', onWake);
+                    window.addEventListener('focus', onWake);
+                    document.addEventListener('resume', onWake);
+                    window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+                    window.addEventListener('keydown', onGesture, { capture: true, passive: true });
+                } else if (!shouldRun && active) {
+                    active = false;
+                    document.removeEventListener('visibilitychange', onWake);
+                    window.removeEventListener('focus', onWake);
+                    document.removeEventListener('resume', onWake);
+                    window.removeEventListener('pointerdown', onGesture, true);
+                    window.removeEventListener('keydown', onGesture, true);
+                    if (releaseLock) { try { releaseLock(); } catch (_) {} releaseLock = null; }
+                    teardownRtc();
+                    stopWorker();
+                    stopAudio();
+                    if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
+                }
+            },
+            onTick(fn) { tickFn = typeof fn === 'function' ? fn : null; },
+            nudge() { onWake(); },
+            getStatus() {
+                return {
+                    active,
+                    lock: Boolean(releaseLock),
+                    webrtc: Boolean(dc && dc.readyState === 'open'),
+                    wakeLock: Boolean(wakeLock),
+                    audio: Boolean(audioCtx && audioCtx.state === 'running'),
+                    worker: Boolean(worker)
+                };
+            }
+        };
+    })();
 
     const HONGDOU_TAMPERMONKEY_SCRIPT = (document.getElementById('hongdou-tm-userscript-tpl')?.textContent || '').trim();
 
@@ -15010,9 +15706,173 @@ RULES:
         }
     }
 
+    const BRIDGE_STUDIO_KA_LS_KEY = 'hongdouBridgeStudioKeepAlive';
+    const BRIDGE_LLM_KA_LS_KEY = 'hongdouBridgeLlmKeepAlive';
+
+    function isBridgeStudioKeepAliveEnabled() {
+        const el = document.getElementById('bridge-studio-keepalive-toggle');
+        if (el) return Boolean(el.checked);
+        const saved = localStorage.getItem(BRIDGE_STUDIO_KA_LS_KEY);
+        return saved !== null ? saved === 'true' : true;
+    }
+
+    function isBridgeLlmKeepAliveEnabled() {
+        const el = document.getElementById('bridge-llm-keepalive-toggle');
+        if (el) return Boolean(el.checked);
+        const saved = localStorage.getItem(BRIDGE_LLM_KA_LS_KEY);
+        return saved !== null ? saved === 'true' : true;
+    }
+
+    function syncBridgeKeepAliveTogglesFromStorage() {
+        const stEl = document.getElementById('bridge-studio-keepalive-toggle');
+        const llmEl = document.getElementById('bridge-llm-keepalive-toggle');
+        const savedSt = localStorage.getItem(BRIDGE_STUDIO_KA_LS_KEY);
+        const savedLlm = localStorage.getItem(BRIDGE_LLM_KA_LS_KEY);
+        if (stEl && savedSt !== null) stEl.checked = (savedSt === 'true');
+        if (llmEl && savedLlm !== null) llmEl.checked = (savedLlm === 'true');
+    }
+
+    function handleBridgeStudioKeepAliveToggle(checked) {
+        const val = Boolean(checked);
+        try { localStorage.setItem(BRIDGE_STUDIO_KA_LS_KEY, val ? 'true' : 'false'); } catch (e) {}
+        HongDouStudioKeepAlive.sync(currentUpgraderMode === 'bridge' && val);
+        if (val && currentUpgraderMode === 'bridge') HongDouStudioKeepAlive.nudge();
+        renderBridgeKeepAliveUI();
+        if (typeof showStudioToast === 'function') {
+            showStudioToast(val ? 'Studio Keep-Awake enabled' : 'Studio Keep-Awake paused', val ? 'ok' : 'info', 2200);
+        }
+    }
+
+    function handleBridgeLlmKeepAliveToggle(checked) {
+        const val = Boolean(checked);
+        try { localStorage.setItem(BRIDGE_LLM_KA_LS_KEY, val ? 'true' : 'false'); } catch (e) {}
+        const activeTab = HongDouBridgeClient.getActiveTab();
+        if (activeTab) {
+            HongDouBridgeClient.sendCommand('set_keep_alive', { spoofFocus: val, audio: val }, activeTab.tab_id);
+        }
+        renderBridgeKeepAliveUI();
+        if (typeof showStudioToast === 'function') {
+            showStudioToast(val ? 'Chrome LLM Keep-Awake enabled' : 'Chrome LLM Keep-Awake paused', val ? 'ok' : 'info', 2200);
+        }
+    }
+
+    function wakeBridgeWindows() {
+        const studioOn = isBridgeStudioKeepAliveEnabled();
+        HongDouStudioKeepAlive.sync(currentUpgraderMode === 'bridge' && studioOn);
+        if (studioOn) HongDouStudioKeepAlive.nudge();
+        HongDouBridgeClient.wakeAllTabs();
+        const activeTab = HongDouBridgeClient.getActiveTab();
+        if (activeTab) {
+            const llmOn = isBridgeLlmKeepAliveEnabled();
+            HongDouBridgeClient.sendCommand('set_keep_alive', { spoofFocus: llmOn, audio: llmOn }, activeTab.tab_id);
+            HongDouBridgeClient.sendCommand('sync_full', {}, activeTab.tab_id);
+        }
+        renderBridgeKeepAliveUI();
+        const btn = document.getElementById('btn-bridge-wake');
+        if (btn) {
+            const orig = btn.dataset.origText || btn.textContent || 'Wake';
+            btn.dataset.origText = orig;
+            btn.textContent = '✓ Awake';
+            btn.classList.add('ok');
+            clearTimeout(btn._wakeTimer);
+            btn._wakeTimer = setTimeout(() => {
+                btn.textContent = orig;
+                btn.classList.remove('ok');
+            }, 1500);
+        }
+        if (typeof showStudioToast === 'function') {
+            showStudioToast('Sent Wake & Reconnect pulse to Studio & Chrome LLM tabs.', 'ok', 2800);
+        }
+    }
+
+    function popOutBridgeLlmWindow() {
+        const activeTab = HongDouBridgeClient.getActiveTab();
+        let targetBase = 'https://aistudio.google.com/prompts/new_chat';
+        if (activeTab && activeTab.url && /^https?:\/\//i.test(activeTab.url)) {
+            targetBase = activeTab.url.split('#')[0];
+        }
+        const popUrl = `${targetBase}#hd_bridge=1&hd_autoselect=1`;
+        const win = window.open(popUrl, 'HongDouLlmPopout', 'popup=yes,width=980,height=820,resizable=yes,scrollbars=yes');
+        if (!win) {
+            if (typeof showStudioToast === 'function') {
+                showStudioToast('Popup blocked — allow popups for this site to pop out the LLM window.', 'warn', 4200);
+            }
+            return;
+        }
+        try { win.focus(); } catch (_) {}
+        if (typeof showStudioToast === 'function') {
+            showStudioToast('Opened LLM in its own window — auto-linking & keeping both windows awake.', 'ok', 4200);
+        }
+    }
+
+    function renderBridgeKeepAliveUI() {
+        const stDot = document.getElementById('bridge-ka-studio-dot');
+        const stBadge = document.getElementById('bridge-ka-studio-badge');
+        const llmDot = document.getElementById('bridge-ka-llm-dot');
+        const llmBadge = document.getElementById('bridge-ka-llm-badge');
+        if (!stDot || !stBadge || !llmDot || !llmBadge) return;
+
+        const studioEnabled = isBridgeStudioKeepAliveEnabled();
+        const studioSt = HongDouStudioKeepAlive.getStatus();
+        stDot.classList.remove('is-on', 'is-warn', 'is-off');
+        stBadge.classList.remove('is-on', 'is-warn');
+        if (!studioEnabled || !studioSt.active) {
+            stDot.classList.add('is-off');
+            stBadge.textContent = 'Paused';
+        } else {
+            const shields = [];
+            if (studioSt.lock) shields.push('Lock');
+            if (studioSt.webrtc) shields.push('RTC');
+            if (studioSt.audio) shields.push('Audio');
+            if (studioSt.worker) shields.push('Worker');
+            if (studioSt.wakeLock) shields.push('Screen');
+            stDot.classList.add('is-on');
+            stBadge.classList.add('is-on');
+            stBadge.textContent = shields.length ? shields.join(' · ') : 'Active';
+        }
+
+        const activeTab = HongDouBridgeClient.getActiveTab();
+        const llmToggleOn = isBridgeLlmKeepAliveEnabled();
+        llmDot.classList.remove('is-on', 'is-warn', 'is-off');
+        llmBadge.classList.remove('is-on', 'is-warn');
+        if (!HongDouBridgeClient.tmReady) {
+            llmDot.classList.add('is-off');
+            llmBadge.textContent = 'Bridge offline';
+        } else if (!activeTab) {
+            llmDot.classList.add('is-off');
+            llmBadge.textContent = 'No tab linked';
+        } else if (activeTab.stale) {
+            llmDot.classList.add('is-warn');
+            llmBadge.classList.add('is-warn');
+            llmBadge.textContent = 'Stale · click Wake or Pop Out';
+        } else {
+            const ka = activeTab.keep_alive;
+            if (!llmToggleOn || (ka && !ka.focusGuard && !ka.audio)) {
+                llmDot.classList.add('is-warn');
+                llmBadge.classList.add('is-warn');
+                llmBadge.textContent = 'Focus Guard Paused';
+            } else if (ka) {
+                const lShields = [];
+                if (ka.focusGuard) lShields.push('Focus');
+                if (ka.webrtc) lShields.push('RTC');
+                if (ka.audio) lShields.push('Audio');
+                if (ka.worker) lShields.push('Worker');
+                if (ka.lock) lShields.push('Lock');
+                llmDot.classList.add('is-on');
+                llmBadge.classList.add('is-on');
+                llmBadge.textContent = (lShields.length ? lShields.join(' · ') : 'Awake') + (activeTab.tab_visible ? '' : ' · BG');
+            } else {
+                llmDot.classList.add('is-on');
+                llmBadge.classList.add('is-on');
+                llmBadge.textContent = activeTab.tab_visible ? 'Visible · Awake' : 'Background · Awake';
+            }
+        }
+    }
+
     const HongDouBridgeClient = {
         tmReady: false,
         tmVersion: '',
+        tmHostKeepAlive: null,
         discovering: true,
         tabs: [],
         activeTabId: null,
@@ -15030,6 +15890,7 @@ RULES:
         init() {
             if (this._booted) return;
             this._booted = true;
+            syncBridgeKeepAliveTogglesFromStorage();
             window.addEventListener('message', (e) => {
                 if (e.source !== window || !e.data || e.data.source !== 'hongdou-bridge-tm') return;
                 this._handleTmMessage(e.data);
@@ -15043,12 +15904,37 @@ RULES:
                 this._discoverTimer = setTimeout(() => {
                     this.discovering = false;
                     renderBridgeTabDropdown();
+                    renderBridgeKeepAliveUI();
                     refreshBridgeLiveStatusVisibility();
                 }, 2600);
             }
             this.pingHost();
-            setInterval(() => {
+            HongDouStudioKeepAlive.onTick(() => {
                 if (currentUpgraderMode === 'bridge') this.pingHost();
+            });
+            HongDouStudioKeepAlive.sync(currentUpgraderMode === 'bridge' && isBridgeStudioKeepAliveEnabled());
+            const onStudioWake = () => {
+                if (currentUpgraderMode === 'bridge') {
+                    const enabled = isBridgeStudioKeepAliveEnabled();
+                    HongDouStudioKeepAlive.sync(enabled);
+                    if (enabled) HongDouStudioKeepAlive.nudge();
+                    this.pingHost();
+                    renderBridgeKeepAliveUI();
+                }
+            };
+            window.addEventListener('focus', onStudioWake);
+            window.addEventListener('pageshow', onStudioWake);
+            document.addEventListener('resume', onStudioWake);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') onStudioWake();
+            });
+            renderBridgeKeepAliveUI();
+            setInterval(() => {
+                HongDouStudioKeepAlive.sync(currentUpgraderMode === 'bridge' && isBridgeStudioKeepAliveEnabled());
+                if (currentUpgraderMode === 'bridge') {
+                    this.pingHost();
+                    renderBridgeKeepAliveUI();
+                }
             }, 3000);
         },
 
@@ -15061,6 +15947,12 @@ RULES:
                     refreshBridgeLiveStatusVisibility();
                 }
             }, 1400);
+        },
+
+        wakeAllTabs() {
+            HongDouStudioKeepAlive.nudge();
+            this.pingHost();
+            window.postMessage({ source: 'hongdou-bridge-host', action: 'WAKE_PING' }, '*');
         },
 
         onTabs(fn) { this._tabsListeners.add(fn); return () => this._tabsListeners.delete(fn); },
@@ -15154,11 +16046,15 @@ RULES:
                 this.discovering = false;
                 if (this._discoverTimer) { clearTimeout(this._discoverTimer); this._discoverTimer = null; }
             }
+            if (msg.hostKeepAlive) {
+                this.tmHostKeepAlive = msg.hostKeepAlive;
+            }
             if (msg.action === 'TM_READY' || msg.action === 'TM_PONG') {
                 this.tmReady = true;
                 this.discovering = false;
                 if (this._discoverTimer) { clearTimeout(this._discoverTimer); this._discoverTimer = null; }
                 renderBridgeTabDropdown();
+                renderBridgeKeepAliveUI();
                 refreshBridgeLiveStatusVisibility();
             } else if (msg.action === 'TABS_UPDATE') {
                 const prevActive = this.activeTabId;
@@ -15176,12 +16072,15 @@ RULES:
                             refreshBridgeLiveStatusVisibility();
                         }
                     }, 3800);
+                    const llmOn = isBridgeLlmKeepAliveEnabled();
+                    this.sendCommand('set_keep_alive', { spoofFocus: llmOn, audio: llmOn }, watchedId);
                     this.sendCommand('sync_full', {}, watchedId);
                 } else if (!this.activeTabId) {
                     this.activeState = null;
                     this.syncingTabId = null;
                 }
                 renderBridgeTabDropdown();
+                renderBridgeKeepAliveUI();
                 refreshBridgeLiveStatusVisibility();
                 this._tabsListeners.forEach(fn => { try { fn(this.tabs, this.activeTabId); } catch (_) {} });
             } else if (msg.action === 'STATE_UPDATE') {
@@ -15234,7 +16133,7 @@ RULES:
             const opt = document.createElement('option');
             opt.value = t.tab_id;
             const prov = getBridgeProviderLabel(t.provider);
-            const stateSfx = t.rate_limited ? ' · 429' : (t.is_replying ? ' · Live' : '');
+            const stateSfx = t.rate_limited ? ' · 429' : (t.is_replying ? ' · Live' : (t.stale ? ' · Asleep?' : ''));
             opt.textContent = `[${prov}] ${t.title || 'Chat'} (${Number(t.turn_count || 0)}t${stateSfx})`;
             if (t.tab_id === activeId) opt.selected = true;
             sel.appendChild(opt);
@@ -15410,7 +16309,7 @@ RULES:
                 eyebrow: 'BRIDGE · READY',
                 actions: [
                     { label: '+ New AI Studio', cls: 'warn', onClick: () => openNewBridgeLlm('aistudio') },
-                    { label: '+ New Gemini', onClick: () => openNewBridgeLlm('gemini') }
+                    { label: 'Pop Out', onClick: () => popOutBridgeLlmWindow() }
                 ]
             });
             return;
@@ -15428,6 +16327,18 @@ RULES:
         }
         const prov = getBridgeProviderLabel(activeTab.provider);
         const mod = activeTab.model ? ` · ${activeTab.model}` : '';
+        if (activeTab.stale) {
+            _renderBridgeStatusCardRaw(`${prov} tab looks asleep or throttled — click Wake or Pop Out into its own window.`, {
+                mode: 'error',
+                eyebrow: 'BRIDGE · TAB ASLEEP',
+                meta: `${Number(activeTab.turn_count || 0)} turn(s)${mod}`,
+                actions: [
+                    { label: 'Wake Tab', cls: 'primary', onClick: () => wakeBridgeWindows() },
+                    { label: 'Pop Out', cls: 'warn', onClick: () => popOutBridgeLlmWindow() }
+                ]
+            });
+            return;
+        }
         if (HongDouBridgeClient.syncingTabId === activeTab.tab_id && !HongDouBridgeClient.activeState) {
             _renderBridgeStatusCardRaw(`Syncing ${prov} conversation...`, {
                 mode: 'loading',
@@ -15456,7 +16367,9 @@ RULES:
             mode: 'idle',
             eyebrow: 'BRIDGE · LINKED',
             actions: [
-                { label: 'Sync', onClick: () => HongDouBridgeClient.selectTab(activeTab.tab_id, true) }
+                { label: 'Sync', onClick: () => HongDouBridgeClient.selectTab(activeTab.tab_id, true) },
+                { label: 'Wake', onClick: () => wakeBridgeWindows() },
+                { label: 'Pop Out', onClick: () => popOutBridgeLlmWindow() }
             ]
         });
     }

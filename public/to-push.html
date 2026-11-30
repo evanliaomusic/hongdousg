@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HongDou | 红豆 v2.3.16 -->
+<!-- HongDou | 红豆 v2.3.19 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -397,7 +397,7 @@
         .design-font-top { display: grid; grid-template-columns: 1fr minmax(140px, 185px); align-items: center; gap: 10px; min-width: 0; }
         .design-font-select { padding: 6px 8px !important; font-size: 12px !important; background: rgba(15, 23, 42, 0.72) !important; }
         .design-font-preview { font-size: 13px; color: #e2e8f0; background: rgba(0,0,0,0.24); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 5px 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .design-tabs-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.24); flex-shrink: 0; }
+        .design-tabs-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.24); flex-shrink: 0; }
         .design-tab-btn { height: 36px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(255,255,255,0.04); color: #94a3b8; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease-out; min-width: 0; }
         .design-tab-btn:hover { background: rgba(255,255,255,0.09); color: #f8fafc; border-color: rgba(255,255,255,0.22); }
         .design-tab-btn:active { transform: scale(0.95); }
@@ -500,8 +500,100 @@
         #right-panel {
             position: fixed !important; top: 0; left: 0; width: 100vw; height: 100vh;
             z-index: 0; margin: 0; border: none; border-radius: 0;
-            background: #fff;
+            background: #09090b;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        #views-stage {
+            position: relative; width: 100%; height: 100%;
+            background: #09090b; overflow: hidden;
+        }
+        #views-viewport-frame {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; overflow: hidden; box-sizing: border-box;
+        }
+        #views-viewport-frame.framed-web {
+            border: 1px solid #3f3f46; border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+        #views-viewport-frame.framed-mobile {
+            border: 2px solid #3f3f46; border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+        .views-seg-group {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+            padding: 3px; border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .views-seg-group.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .views-seg-btn {
+            height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid transparent;
+            background: transparent; color: #94a3b8; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: all 0.15s ease-out;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+        }
+        .views-seg-btn:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.06); }
+        .views-seg-btn:active { transform: scale(0.95); }
+        .views-seg-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45); }
+        .views-seg-btn.active {
+            background: #4f46e5; border-color: #6366f1; color: #ffffff;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+        }
+        .views-control-row {
+            display: flex; flex-direction: column; gap: 6px; min-width: 0;
+        }
+        .views-control-row.hidden { display: none; }
+        .views-label-line {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font-size: 12px; font-weight: 600; color: #e2e8f0;
+        }
+        .views-subnote {
+            font-size: 11px; font-weight: 400; color: #94a3b8; line-height: 1.4;
+        }
+        .views-toggle-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 12px; border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .views-pill-btn {
+            height: 36px; padding: 0 12px; border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
+            transition: all 0.15s ease-out; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .views-pill-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+        .views-pill-btn:active { transform: scale(0.95); }
+        .views-pill-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45); }
+        .views-pill-btn.active {
+            background: rgba(79, 70, 229, 0.28); border-color: #6366f1; color: #e0e7ff;
+        }
+        .views-zoom-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 10px; border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .views-zoom-slider {
+            flex: 1; min-width: 0; accent-color: #6366f1; cursor: pointer; padding: 0; border: none; background: transparent;
+        }
+        .views-mono-badge {
+            font-family: 'SF Mono', Monaco, Consolas, monospace; font-variant-numeric: tabular-nums;
+            font-size: 11px; font-weight: 700; color: #cbd5e1;
+            padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.12); white-space: nowrap;
+        }
+        .views-actions-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+        }
+        .views-action-btn {
+            height: 38px; padding: 0 12px; border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06);
+            color: #f8fafc; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            transition: all 0.15s ease-out; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        }
+        .views-action-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: #6366f1; }
+        .views-action-btn:active { transform: scale(0.95); }
+        .views-action-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+        .views-action-btn.primary { background: #4f46e5; border-color: #6366f1; color: #ffffff; }
+        .views-action-btn.primary:hover { background: #6366f1; }
 
         .panel-header { display: flex; justify-content: space-between; align-items: center; padding: 0 10px 0 20px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
         .panel-header h3 { margin: 0; padding: 15px 0; font-size: 16px; }
@@ -525,7 +617,7 @@
         #download-zip-button { background-color: #17a2b8; }
         #deploy-netlify-button { background-color: #00c7b7; }
 
-        #live-preview { width: 100%; height: 100%; border: none; background: #fff; flex-grow: 1; }
+        #live-preview { width: 100%; height: 100%; border: none; background: #fff; flex-grow: 1; display: block; transform-origin: top left; }
 
         label { display: block; margin-bottom: 8px; font-weight: 500; }
         input, select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; box-sizing: border-box; background: rgba(0,0,0,0.2); color: var(--text-color); }
@@ -1247,7 +1339,11 @@
     <div id="coder">
         <div id="middle-panel" class="panel"><div class="panel-header"><h3 data-translate-key="codeEditorHeader">Code Editor</h3><div style="display: flex; align-items: center; gap: 10px;"><button class="icon-button" onclick="togglePanel('middle-panel')" style="color: #ff5555; font-weight: bold;">✕</button></div></div><div id="code-editor-container"><textarea id="main-code" spellcheck="false"></textarea></div><div class="panel-footer"><button id="update-version-button" class="action-button" style="background-color: #28a745;">Update Version</button><button id="save-version-button" class="action-button" style="background-color: #007bff;">Save New</button><button id="reset-code-button" class="action-button" data-translate-key="resetButton">Reset</button><button id="copy-html-button" class="action-button" style="background-color: #6c757d;">Copy HTML</button><button id="download-button" class="action-button" data-translate-key="downloadHtmlButton">Download HTML</button></div></div>
         <div id="right-panel" class="panel">
-            <iframe id="live-preview" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups"></iframe>
+            <div id="views-stage">
+                <div id="views-viewport-frame">
+                    <iframe id="live-preview" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups"></iframe>
+                </div>
+            </div>
         </div>
         <div id="versions-panel" class="panel hidden">
             <button class="icon-button" onclick="togglePanel('versions-panel')" style="position: absolute; top: 15px; right: 15px; color: #ff5555; font-weight: bold; z-index: 10;">✕</button>
@@ -1370,6 +1466,7 @@
             <button type="button" class="design-tab-btn active" id="design-tab-btn-color" data-design-tab="color" onclick="switchDesignTab('color')">Color</button>
             <button type="button" class="design-tab-btn" id="design-tab-btn-font" data-design-tab="font" onclick="switchDesignTab('font')">Font</button>
             <button type="button" class="design-tab-btn" id="design-tab-btn-feel" data-design-tab="feel" onclick="switchDesignTab('feel')">Feel</button>
+            <button type="button" class="design-tab-btn" id="design-tab-btn-views" data-design-tab="views" onclick="switchDesignTab('views')">Views</button>
         </div>
         <div id="design-body">
             <div id="design-unsaved-notice" class="design-unsaved-notice" role="status">
@@ -1572,6 +1669,90 @@
                             <div class="aesthetic-preview-bar" style="background: linear-gradient(135deg, rgba(29,31,42,0.88), rgba(17,19,29,0.78)); border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; color: #e9feff; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.35), 0 0 14px rgba(0,245,255,0.32);">Aetheris <span style="color: #00f5ff;">28px</span></div>
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: VIEWS & CAPTURE PANEL -->
+            <div id="design-pane-views" class="design-tab-pane">
+                <div class="design-section">
+                    <div class="design-section-title">
+                        <span>Window &amp; Panel Behavior</span>
+                        <span id="views-dim-readout" class="views-mono-badge">100%</span>
+                    </div>
+                    <div class="views-control-row">
+                        <div class="views-label-line">
+                            <span>Workspace Fit</span>
+                        </div>
+                        <div class="views-seg-group" role="group" aria-label="Workspace Fit Mode">
+                            <button type="button" id="views-panel-fill-btn" class="views-seg-btn active" onclick="setPreviewPanelMode('fill')">Fill Page</button>
+                            <button type="button" id="views-panel-resize-btn" class="views-seg-btn" onclick="setPreviewPanelMode('resize')">Resize Window</button>
+                        </div>
+                        <span class="views-subnote" id="views-panel-mode-note">Panels overlap the full-screen app preview.</span>
+                    </div>
+                </div>
+
+                <div class="design-section">
+                    <div class="design-section-title">
+                        <span>Device Viewport</span>
+                        <button type="button" id="views-reload-btn" class="views-pill-btn" style="height: 26px; padding: 0 10px; font-size: 11px;" onclick="reloadPreviewFrame()" title="Reload live preview">Reload</button>
+                    </div>
+                    <div class="views-control-row">
+                        <div class="views-seg-group" role="group" aria-label="Device Mode">
+                            <button type="button" id="views-device-web-btn" class="views-seg-btn active" onclick="setPreviewDeviceMode('web')">Web</button>
+                            <button type="button" id="views-device-mobile-btn" class="views-seg-btn" onclick="setPreviewDeviceMode('mobile')">Mobile</button>
+                        </div>
+                    </div>
+
+                    <div id="views-mobile-controls" class="views-control-row hidden">
+                        <div class="views-label-line">
+                            <span>Mobile Orientation</span>
+                        </div>
+                        <div class="views-seg-group" role="group" aria-label="Mobile Orientation">
+                            <button type="button" id="views-orient-portrait-btn" class="views-seg-btn active" onclick="setPreviewMobileOrientation('portrait')">Portrait (390×844)</button>
+                            <button type="button" id="views-orient-landscape-btn" class="views-seg-btn" onclick="setPreviewMobileOrientation('landscape')">Landscape (844×390)</button>
+                        </div>
+                    </div>
+
+                    <div id="views-web-controls" class="views-control-row">
+                        <div class="views-label-line">
+                            <span>Web Aspect Ratio</span>
+                        </div>
+                        <div class="views-seg-group cols-3" role="group" aria-label="Web Aspect Ratio">
+                            <button type="button" id="views-aspect-free-btn" class="views-seg-btn active" onclick="setPreviewAspectRatio('free')">Free</button>
+                            <button type="button" id="views-aspect-169-btn" class="views-seg-btn" onclick="setPreviewAspectRatio('16:9')">16:9</button>
+                            <button type="button" id="views-aspect-43-btn" class="views-seg-btn" onclick="setPreviewAspectRatio('4:3')">4:3</button>
+                        </div>
+
+                        <div class="views-toggle-row" style="margin-top: 4px;">
+                            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                                <strong style="font-size: 12px; color: #f8fafc;">Fit: Laptop (1440px)</strong>
+                                <span style="font-size: 10.5px; color: #94a3b8;">Scale down when window is narrower so Web mirrors a 1440px laptop</span>
+                            </div>
+                            <button type="button" id="views-fit-laptop-btn" class="views-pill-btn active" onclick="togglePreviewFitLaptop()">On</button>
+                        </div>
+                    </div>
+
+                    <div class="views-control-row">
+                        <div class="views-label-line">
+                            <span>Zoom</span>
+                            <button type="button" id="views-zoom-val-btn" class="views-mono-badge" style="cursor: pointer;" onclick="resetPreviewZoom()" title="Reset zoom to 100%">100%</button>
+                        </div>
+                        <div class="views-zoom-row">
+                            <input type="range" id="views-zoom-slider" class="views-zoom-slider" min="25" max="150" step="5" value="100" oninput="setPreviewZoom(this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="design-section">
+                    <div class="design-section-title">
+                        <span>Screenshots</span>
+                        <span style="font-size: 10px; color: #7dd3fc;">Clipboard &amp; PNG</span>
+                    </div>
+                    <div class="views-actions-grid">
+                        <button type="button" id="views-copy-shot-btn" class="views-action-btn" onclick="captureCurrentPreviewShot()" title="Copy screenshot of the current preview viewport to clipboard">Copy Shot</button>
+                        <button type="button" id="views-all-shots-btn" class="views-action-btn primary" onclick="captureAllPreviewViewsSheet()" title="Capture Free, 16:9, 4:3, Mobile Portrait &amp; Landscape into one labeled PNG">All Views</button>
+                    </div>
+                    <span class="views-subnote" id="views-capture-status">Captures the current app preview or generates a 5-view composite sheet.</span>
                 </div>
             </div>
 
@@ -1781,6 +1962,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
@@ -6857,14 +7039,16 @@ OUTPUT FORMAT (ONE single \`\`\`xml fence):
     });
 
     function switchDesignTab(tabName) {
-        activeDesignTab = ['color', 'font', 'feel'].includes(tabName) ? tabName : 'color';
+        activeDesignTab = ['color', 'font', 'feel', 'views'].includes(tabName) ? tabName : 'color';
         try { localStorage.setItem('hongdouDesignActiveTab', activeDesignTab); } catch (e) {}
-        ['color', 'font', 'feel'].forEach(t => {
+        ['color', 'font', 'feel', 'views'].forEach(t => {
             const btn = document.getElementById(`design-tab-btn-${t}`);
             const pane = document.getElementById(`design-pane-${t}`);
             if (btn) btn.classList.toggle('active', t === activeDesignTab);
             if (pane) pane.classList.toggle('active', t === activeDesignTab);
         });
+        const statusNote = document.getElementById('design-status-note');
+        if (statusNote) statusNote.style.display = (activeDesignTab === 'views') ? 'none' : 'block';
     }
 
     function swapDesignBaseAndMain() {
@@ -18619,6 +18803,704 @@ Inspect the errors above and output ONLY the corrected ${P_OPEN} block where eve
         console.error('[Bridge Automation] Listener init error:', err);
     }
     if (typeof refreshBridgeLiveStatusVisibility === 'function') refreshBridgeLiveStatusVisibility();
+</script>
+<script id="block-views-engine">
+    const VIEWS_STATE_LS_KEY = 'hongdouViewsState';
+    const VIEWS_LAPTOP_REF_WIDTH = 1440;
+    const VIEWS_SLIDEOUT_IDS = ['middle-panel', 'versions-panel', 'credits-panel', 'design-panel', 'skills-panel'];
+
+    const viewsState = {
+        panelMode: 'fill',            // 'fill' | 'resize'
+        deviceMode: 'web',            // 'web' | 'mobile'
+        mobileOrientation: 'portrait',// 'portrait' | 'landscape'
+        aspectRatio: 'free',          // 'free' | '16:9' | '4:3'
+        fitLaptop: true,
+        zoom: 100
+    };
+
+    let _viewsLayoutTimer = null;
+    let _viewsLastFitScale = 1.0;
+
+    function loadViewsState() {
+        try {
+            const raw = localStorage.getItem(VIEWS_STATE_LS_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return;
+            if (parsed.panelMode === 'fill' || parsed.panelMode === 'resize') viewsState.panelMode = parsed.panelMode;
+            if (parsed.deviceMode === 'web' || parsed.deviceMode === 'mobile') viewsState.deviceMode = parsed.deviceMode;
+            if (parsed.mobileOrientation === 'portrait' || parsed.mobileOrientation === 'landscape') viewsState.mobileOrientation = parsed.mobileOrientation;
+            if (parsed.aspectRatio === 'free' || parsed.aspectRatio === '16:9' || parsed.aspectRatio === '4:3') viewsState.aspectRatio = parsed.aspectRatio;
+            if (typeof parsed.fitLaptop === 'boolean') viewsState.fitLaptop = parsed.fitLaptop;
+            if (parsed.zoom !== undefined) {
+                const z = parseInt(parsed.zoom, 10);
+                if (!Number.isNaN(z)) viewsState.zoom = Math.max(25, Math.min(150, z));
+            }
+        } catch (_) {}
+    }
+
+    function saveViewsState() {
+        try {
+            localStorage.setItem(VIEWS_STATE_LS_KEY, JSON.stringify(viewsState));
+        } catch (_) {}
+    }
+
+    function syncViewsControlsUI() {
+        const isResize = viewsState.panelMode === 'resize';
+        const isMobile = viewsState.deviceMode === 'mobile';
+        const isPortrait = viewsState.mobileOrientation === 'portrait';
+
+        document.getElementById('views-panel-fill-btn')?.classList.toggle('active', !isResize);
+        document.getElementById('views-panel-resize-btn')?.classList.toggle('active', isResize);
+        const modeNote = document.getElementById('views-panel-mode-note');
+        if (modeNote) {
+            modeNote.textContent = isResize
+                ? 'Open side panels resize the app preview into the remaining workspace.'
+                : 'Panels overlap the full-screen app preview.';
+        }
+
+        document.getElementById('views-device-web-btn')?.classList.toggle('active', !isMobile);
+        document.getElementById('views-device-mobile-btn')?.classList.toggle('active', isMobile);
+        document.getElementById('views-mobile-controls')?.classList.toggle('hidden', !isMobile);
+        document.getElementById('views-web-controls')?.classList.toggle('hidden', isMobile);
+
+        document.getElementById('views-orient-portrait-btn')?.classList.toggle('active', isPortrait);
+        document.getElementById('views-orient-landscape-btn')?.classList.toggle('active', !isPortrait);
+
+        document.getElementById('views-aspect-free-btn')?.classList.toggle('active', viewsState.aspectRatio === 'free');
+        document.getElementById('views-aspect-169-btn')?.classList.toggle('active', viewsState.aspectRatio === '16:9');
+        document.getElementById('views-aspect-43-btn')?.classList.toggle('active', viewsState.aspectRatio === '4:3');
+
+        const fitBtn = document.getElementById('views-fit-laptop-btn');
+        if (fitBtn) {
+            fitBtn.classList.toggle('active', viewsState.fitLaptop);
+            fitBtn.textContent = viewsState.fitLaptop ? 'On' : 'Off';
+        }
+
+        const slider = document.getElementById('views-zoom-slider');
+        if (slider && parseInt(slider.value, 10) !== viewsState.zoom) {
+            slider.value = String(viewsState.zoom);
+        }
+        const zoomBtn = document.getElementById('views-zoom-val-btn');
+        if (zoomBtn) zoomBtn.textContent = `${viewsState.zoom}%`;
+    }
+
+    function getOpenLeftSidebarWidth() {
+        const sidebar = document.getElementById('app-sidebar');
+        if (!sidebar || sidebar.classList.contains('closed')) return 0;
+        const w = Math.round(sidebar.getBoundingClientRect().width);
+        return w > 0 ? w : 260;
+    }
+
+    function getOpenRightPanelWidth() {
+        for (const id of VIEWS_SLIDEOUT_IDS) {
+            const el = document.getElementById(id);
+            if (!el || el.classList.contains('hidden')) continue;
+            const w = Math.round(el.getBoundingClientRect().width);
+            if (w > 0) return w;
+        }
+        return 0;
+    }
+
+    function updatePreviewPanelBounds() {
+        const rightPanel = document.getElementById('right-panel');
+        if (!rightPanel) return;
+        if (viewsState.panelMode !== 'resize') {
+            rightPanel.style.left = '0px';
+            rightPanel.style.width = '100vw';
+            return;
+        }
+
+        const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+        const leftW = getOpenLeftSidebarWidth();
+        const rightW = getOpenRightPanelWidth();
+        const minStageW = 180;
+        const clampedLeft = Math.min(leftW, Math.max(0, vw - minStageW));
+        const maxRight = Math.max(0, vw - clampedLeft - minStageW);
+        const effectiveRight = Math.min(rightW, maxRight);
+        const stageW = Math.max(minStageW, vw - clampedLeft - effectiveRight);
+
+        rightPanel.style.left = `${clampedLeft}px`;
+        rightPanel.style.width = `${stageW}px`;
+    }
+
+    function updatePreviewViewportGeometry() {
+        const stage = document.getElementById('views-stage');
+        const frame = document.getElementById('views-viewport-frame');
+        const iframe = document.getElementById('live-preview');
+        const dimEl = document.getElementById('views-dim-readout');
+        if (!stage || !frame || !iframe) return;
+
+        const sw = stage.clientWidth || window.innerWidth;
+        const sh = stage.clientHeight || window.innerHeight;
+        if (sw <= 20 || sh <= 20) return;
+
+        const zoomPct = viewsState.zoom;
+        const zoomF = zoomPct / 100.0;
+
+        const applyIframeScale = (boxW, boxH, borderPx, effectiveZoom) => {
+            const innerW = Math.max(40, boxW - borderPx * 2);
+            const innerH = Math.max(40, boxH - borderPx * 2);
+            if (Math.abs(effectiveZoom - 1.0) < 0.0005) {
+                iframe.style.width = '100%';
+                iframe.style.height = '100%';
+                iframe.style.transform = 'none';
+            } else {
+                iframe.style.width = `${(innerW / effectiveZoom).toFixed(2)}px`;
+                iframe.style.height = `${(innerH / effectiveZoom).toFixed(2)}px`;
+                iframe.style.transform = `scale(${effectiveZoom.toFixed(6)})`;
+            }
+            return {
+                virtW: Math.round(innerW / effectiveZoom),
+                virtH: Math.round(innerH / effectiveZoom),
+                effPct: Math.round(effectiveZoom * 100)
+            };
+        };
+
+        if (viewsState.deviceMode === 'mobile') {
+            const isPortrait = viewsState.mobileOrientation === 'portrait';
+            const devW = isPortrait ? 390 : 844;
+            const devH = isPortrait ? 844 : 390;
+            const pad = 28;
+            const availW = Math.max(120, sw - pad);
+            const availH = Math.max(90, sh - pad);
+            const fitScale = Math.min(1.0, availW / devW, availH / devH);
+            _viewsLastFitScale = fitScale;
+
+            const borderPx = 2;
+            const boxW = Math.max(100, Math.round(devW * fitScale) + borderPx * 2);
+            const boxH = Math.max(80, Math.round(devH * fitScale) + borderPx * 2);
+            const x = Math.max(0, Math.floor((sw - boxW) / 2));
+            const y = Math.max(0, Math.floor((sh - boxH) / 2));
+
+            frame.classList.remove('framed-web');
+            frame.classList.add('framed-mobile');
+            frame.style.left = `${x}px`;
+            frame.style.top = `${y}px`;
+            frame.style.width = `${boxW}px`;
+            frame.style.height = `${boxH}px`;
+
+            const effectiveZoom = Math.max(0.25, Math.min(3.0, zoomF * fitScale));
+            applyIframeScale(boxW, boxH, borderPx, effectiveZoom);
+            if (dimEl) {
+                dimEl.textContent = zoomPct === 100 ? `${devW}×${devH}` : `${devW}×${devH} · ${zoomPct}%`;
+            }
+            return;
+        }
+
+        const ratioChoice = viewsState.aspectRatio;
+        if (ratioChoice === 'free') {
+            frame.classList.remove('framed-web', 'framed-mobile');
+            frame.style.left = '0px';
+            frame.style.top = '0px';
+            frame.style.width = '100%';
+            frame.style.height = '100%';
+
+            const fitScale = viewsState.fitLaptop ? Math.min(1.0, sw / VIEWS_LAPTOP_REF_WIDTH) : 1.0;
+            _viewsLastFitScale = fitScale;
+            const effectiveZoom = Math.max(0.25, Math.min(3.0, zoomF * fitScale));
+            const { virtW, virtH, effPct } = applyIframeScale(sw, sh, 0, effectiveZoom);
+            if (dimEl) {
+                dimEl.textContent = (viewsState.fitLaptop && effPct !== zoomPct)
+                    ? `${virtW}×${virtH} · ${effPct}%`
+                    : `${virtW}×${virtH}`;
+            }
+            return;
+        }
+
+        const ratio = ratioChoice === '16:9' ? (16.0 / 9.0) : (4.0 / 3.0);
+        const pad = 28;
+        const availW = Math.max(120, sw - pad);
+        const availH = Math.max(90, sh - pad);
+        let boxW, boxH;
+        if ((availW / availH) > ratio) {
+            boxH = availH;
+            boxW = Math.round(boxH * ratio);
+        } else {
+            boxW = availW;
+            boxH = Math.round(boxW / ratio);
+        }
+        const x = Math.max(0, Math.floor((sw - boxW) / 2));
+        const y = Math.max(0, Math.floor((sh - boxH) / 2));
+
+        frame.classList.remove('framed-mobile');
+        frame.classList.add('framed-web');
+        frame.style.left = `${x}px`;
+        frame.style.top = `${y}px`;
+        frame.style.width = `${boxW}px`;
+        frame.style.height = `${boxH}px`;
+
+        const refW = VIEWS_LAPTOP_REF_WIDTH;
+        const refH = refW / ratio;
+        const fitScale = viewsState.fitLaptop ? Math.min(1.0, boxW / refW, boxH / refH) : 1.0;
+        _viewsLastFitScale = fitScale;
+        const effectiveZoom = Math.max(0.25, Math.min(3.0, zoomF * fitScale));
+        const { virtW, virtH, effPct } = applyIframeScale(boxW, boxH, 1, effectiveZoom);
+        if (dimEl) {
+            dimEl.textContent = (viewsState.fitLaptop && effPct !== zoomPct)
+                ? `${virtW}×${virtH} · ${effPct}%`
+                : `${virtW}×${virtH}`;
+        }
+    }
+
+    function schedulePreviewViewportSync(withTrailingSync = true) {
+        updatePreviewPanelBounds();
+        updatePreviewViewportGeometry();
+        if (withTrailingSync) {
+            if (_viewsLayoutTimer) clearTimeout(_viewsLayoutTimer);
+            _viewsLayoutTimer = setTimeout(() => {
+                _viewsLayoutTimer = null;
+                updatePreviewPanelBounds();
+                updatePreviewViewportGeometry();
+            }, 340);
+        }
+    }
+
+    function setPreviewPanelMode(mode, persist = true) {
+        viewsState.panelMode = mode === 'resize' ? 'resize' : 'fill';
+        if (persist) saveViewsState();
+        syncViewsControlsUI();
+        schedulePreviewViewportSync(true);
+    }
+
+    function setPreviewDeviceMode(mode, persist = true) {
+        viewsState.deviceMode = mode === 'mobile' ? 'mobile' : 'web';
+        if (persist) saveViewsState();
+        syncViewsControlsUI();
+        updatePreviewViewportGeometry();
+    }
+
+    function setPreviewMobileOrientation(orient, persist = true) {
+        viewsState.mobileOrientation = orient === 'landscape' ? 'landscape' : 'portrait';
+        if (persist) saveViewsState();
+        syncViewsControlsUI();
+        updatePreviewViewportGeometry();
+    }
+
+    function setPreviewAspectRatio(ratio, persist = true) {
+        if (!['free', '16:9', '4:3'].includes(ratio)) ratio = 'free';
+        viewsState.aspectRatio = ratio;
+        if (persist) saveViewsState();
+        syncViewsControlsUI();
+        updatePreviewViewportGeometry();
+    }
+
+    function togglePreviewFitLaptop(persist = true) {
+        viewsState.fitLaptop = !viewsState.fitLaptop;
+        if (persist) saveViewsState();
+        syncViewsControlsUI();
+        updatePreviewViewportGeometry();
+    }
+
+    function setPreviewZoom(val, persist = true) {
+        const parsed = parseInt(val, 10);
+        viewsState.zoom = Number.isNaN(parsed) ? 100 : Math.max(25, Math.min(150, parsed));
+        if (persist) saveViewsState();
+        syncViewsControlsUI();
+        updatePreviewViewportGeometry();
+    }
+
+    function resetPreviewZoom() {
+        setPreviewZoom(100, true);
+    }
+
+    function reloadPreviewFrame() {
+        if (typeof updatePreview === 'function') updatePreview();
+        const btn = document.getElementById('views-reload-btn');
+        if (btn) {
+            btn.textContent = 'Reloaded';
+            setTimeout(() => { btn.textContent = 'Reload'; }, 1000);
+        }
+    }
+
+    let _viewsCaptureRunning = false;
+
+    function _setViewsCaptureStatus(msg, color = '#94a3b8') {
+        const el = document.getElementById('views-capture-status');
+        if (el) {
+            el.textContent = msg;
+            el.style.color = color;
+        }
+    }
+
+    function _waitViewsFrames(delayMs = 450) {
+        return new Promise((resolve) => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    setTimeout(resolve, delayMs);
+                });
+            });
+        });
+    }
+
+    async function ensureHtml2CanvasLoaded() {
+        if (typeof window.html2canvas === 'function') return window.html2canvas;
+        await new Promise((resolve, reject) => {
+            const existing = document.querySelector('script[data-hd-h2c="1"]');
+            if (existing) {
+                existing.addEventListener('load', () => resolve(), { once: true });
+                existing.addEventListener('error', () => reject(new Error('Failed to load html2canvas.')), { once: true });
+                return;
+            }
+            const sc = document.createElement('script');
+            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+            sc.setAttribute('data-hd-h2c', '1');
+            sc.onload = () => resolve();
+            sc.onerror = () => reject(new Error('Could not load html2canvas from CDN.'));
+            document.head.appendChild(sc);
+        });
+        if (typeof window.html2canvas !== 'function') {
+            throw new Error('html2canvas is unavailable.');
+        }
+        return window.html2canvas;
+    }
+
+    async function capturePreviewIframeCanvas(scaleCap = 2) {
+        const h2c = await ensureHtml2CanvasLoaded();
+        const iframe = document.getElementById('live-preview');
+        if (!iframe) throw new Error('Live preview iframe not found.');
+        const doc = iframe.contentDocument;
+        const win = iframe.contentWindow;
+        if (!doc || !doc.documentElement) {
+            throw new Error('Preview document is not ready yet.');
+        }
+
+        const vw = Math.max(100, doc.documentElement.clientWidth || iframe.clientWidth || 1280);
+        const vh = Math.max(100, doc.documentElement.clientHeight || iframe.clientHeight || 720);
+        const sx = (win && typeof win.scrollX === 'number') ? win.scrollX : (doc.documentElement.scrollLeft || 0);
+        const sy = (win && typeof win.scrollY === 'number') ? win.scrollY : (doc.documentElement.scrollTop || 0);
+        const dpr = Math.min(scaleCap, Math.max(1, window.devicePixelRatio || 1.5));
+
+        return await h2c(doc.documentElement, {
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            allowTaint: false,
+            logging: false,
+            scale: dpr,
+            width: vw,
+            height: vh,
+            windowWidth: vw,
+            windowHeight: vh,
+            x: sx,
+            y: sy,
+            scrollX: -sx,
+            scrollY: -sy
+        });
+    }
+
+    function _canvasToPngBlob(canvas) {
+        return new Promise((resolve, reject) => {
+            try {
+                canvas.toBlob((blob) => {
+                    if (blob) resolve(blob);
+                    else reject(new Error('Canvas produced an empty PNG blob.'));
+                }, 'image/png');
+            } catch (err) {
+                reject(err);
+            }
+        });
+    }
+
+    async function _tryCopyPngBlobToClipboard(blob) {
+        if (!blob || typeof ClipboardItem === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.write !== 'function') {
+            return false;
+        }
+        try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            return true;
+        } catch (err) {
+            console.warn('[Views Capture] Clipboard image copy failed:', err);
+            return false;
+        }
+    }
+
+    function _downloadPngBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function _getViewsExportSlug() {
+        const rawTitle = (document.getElementById('app-title-input')?.value || '').trim();
+        const docTitleM = (codeEditor?.value || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        const title = rawTitle || (docTitleM ? docTitleM[1].trim() : '') || 'hongdou-preview';
+        const slug = title.toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+        return { title, slug: slug || 'hongdou_preview' };
+    }
+
+    function _drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+    }
+
+    async function captureCurrentPreviewShot() {
+        if (_viewsCaptureRunning) return;
+        const copyBtn = document.getElementById('views-copy-shot-btn');
+        const allBtn = document.getElementById('views-all-shots-btn');
+        _viewsCaptureRunning = true;
+        if (copyBtn) { copyBtn.disabled = true; copyBtn.textContent = 'Capturing...'; }
+        if (allBtn) allBtn.disabled = true;
+        _setViewsCaptureStatus('Capturing current viewport...', '#7dd3fc');
+
+        try {
+            const canvas = await capturePreviewIframeCanvas(2);
+            const blob = await _canvasToPngBlob(canvas);
+            const copied = await _tryCopyPngBlobToClipboard(blob);
+            const dims = document.getElementById('views-dim-readout')?.textContent || `${canvas.width}×${canvas.height}`;
+
+            if (copied) {
+                if (copyBtn) copyBtn.textContent = 'Copied!';
+                _setViewsCaptureStatus(`Copied screenshot (${dims}) to clipboard.`, '#6ee7b7');
+                if (typeof showStudioToast === 'function') showStudioToast(`Copied preview screenshot (${dims}) to clipboard.`, 'ok', 3000);
+            } else {
+                const { slug } = _getViewsExportSlug();
+                const ts = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+                const fname = `${slug}_shot_${ts}.png`;
+                _downloadPngBlob(blob, fname);
+                if (copyBtn) copyBtn.textContent = 'Downloaded';
+                _setViewsCaptureStatus(`Clipboard blocked — downloaded ${fname}.`, '#fcd34d');
+                if (typeof showStudioToast === 'function') showStudioToast(`Downloaded ${fname} (clipboard image write blocked).`, 'warn', 3500);
+            }
+        } catch (err) {
+            console.error('[Views Copy Shot] Error:', err);
+            _setViewsCaptureStatus(`Capture failed: ${err.message}`, '#fca5a5');
+            if (typeof showStudioToast === 'function') showStudioToast(`Screenshot failed: ${err.message}`, 'warn', 4000);
+        } finally {
+            _viewsCaptureRunning = false;
+            if (allBtn) allBtn.disabled = false;
+            if (copyBtn) {
+                copyBtn.disabled = false;
+                setTimeout(() => {
+                    if (!_viewsCaptureRunning) copyBtn.textContent = 'Copy Shot';
+                }, 1400);
+            }
+        }
+    }
+
+    function _applyTemporaryViewsPreset(preset) {
+        viewsState.deviceMode = preset.deviceMode;
+        viewsState.aspectRatio = preset.aspectRatio;
+        viewsState.mobileOrientation = preset.mobileOrientation;
+        viewsState.fitLaptop = true;
+        viewsState.zoom = 100;
+        syncViewsControlsUI();
+        updatePreviewPanelBounds();
+        updatePreviewViewportGeometry();
+    }
+
+    function _buildAllViewsCompositeCanvas(results, appTitle) {
+        const cols = 2;
+        const rows = Math.ceil(results.length / cols);
+        const margin = 28;
+        const gap = 20;
+        const hdrH = 68;
+        const tileW = 640;
+        const tileHdrH = 34;
+        const imgPad = 12;
+        const imgAreaH = 400;
+        const tileH = tileHdrH + imgPad + imgAreaH + imgPad;
+        const sheetW = margin * 2 + cols * tileW + (cols - 1) * gap;
+        const sheetH = margin + hdrH + 16 + rows * tileH + (rows - 1) * gap + margin;
+        const dprOut = 2;
+
+        const out = document.createElement('canvas');
+        out.width = sheetW * dprOut;
+        out.height = sheetH * dprOut;
+        const ctx = out.getContext('2d');
+        ctx.scale(dprOut, dprOut);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, sheetW, sheetH);
+
+        _drawRoundedRectPath(ctx, margin, margin, sheetW - margin * 2, hdrH, 10);
+        ctx.fillStyle = '#111114';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#27272a';
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${appTitle}  —  All Preview Modes`, margin + 18, margin + 24);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(`Captured ${new Date().toLocaleString()}  ·  ${results.length} viewport configurations`, margin + 18, margin + 48);
+
+        results.forEach((item, idx) => {
+            const r = Math.floor(idx / cols);
+            const c = idx % cols;
+            const tx = margin + c * (tileW + gap);
+            const ty = margin + hdrH + 16 + r * (tileH + gap);
+
+            _drawRoundedRectPath(ctx, tx, ty, tileW, tileH, 10);
+            ctx.fillStyle = '#111114';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#27272a';
+            ctx.stroke();
+
+            ctx.save();
+            _drawRoundedRectPath(ctx, tx + 1, ty + 1, tileW - 2, tileHdrH, 9);
+            ctx.fillStyle = '#18181b';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.moveTo(tx + 1, ty + tileHdrH);
+            ctx.lineTo(tx + tileW - 1, ty + tileHdrH);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#27272a';
+            ctx.stroke();
+
+            ctx.fillStyle = '#f4f4f5';
+            ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.label, tx + 14, ty + tileHdrH / 2);
+
+            ctx.fillStyle = '#818cf8';
+            ctx.font = '600 11.5px "SF Mono", Monaco, Consolas, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(item.dims, tx + tileW - 14, ty + tileHdrH / 2);
+            ctx.textAlign = 'left';
+
+            const wellX = tx + imgPad;
+            const wellY = ty + tileHdrH + imgPad;
+            const wellW = tileW - imgPad * 2;
+            const wellH = imgAreaH;
+
+            _drawRoundedRectPath(ctx, wellX, wellY, wellW, wellH, 6);
+            ctx.fillStyle = '#000000';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#27272a';
+            ctx.stroke();
+
+            const shot = item.canvas;
+            if (shot && shot.width > 0 && shot.height > 0) {
+                const maxW = wellW - 8;
+                const maxH = wellH - 8;
+                const scale = Math.min(maxW / shot.width, maxH / shot.height);
+                const drawW = Math.max(1, Math.round(shot.width * scale));
+                const drawH = Math.max(1, Math.round(shot.height * scale));
+                const drawX = wellX + Math.floor((wellW - drawW) / 2);
+                const drawY = wellY + Math.floor((wellH - drawH) / 2);
+                ctx.drawImage(shot, drawX, drawY, drawW, drawH);
+            }
+        });
+
+        return out;
+    }
+
+    async function captureAllPreviewViewsSheet() {
+        if (_viewsCaptureRunning) return;
+        const copyBtn = document.getElementById('views-copy-shot-btn');
+        const allBtn = document.getElementById('views-all-shots-btn');
+
+        const presets = [
+            { label: 'Web · Free',         deviceMode: 'web',    aspectRatio: 'free', mobileOrientation: 'portrait' },
+            { label: 'Web · 16:9',         deviceMode: 'web',    aspectRatio: '16:9', mobileOrientation: 'portrait' },
+            { label: 'Web · 4:3',          deviceMode: 'web',    aspectRatio: '4:3',  mobileOrientation: 'portrait' },
+            { label: 'Mobile · Portrait',  deviceMode: 'mobile', aspectRatio: 'free', mobileOrientation: 'portrait' },
+            { label: 'Mobile · Landscape', deviceMode: 'mobile', aspectRatio: 'free', mobileOrientation: 'landscape' }
+        ];
+        const origState = { ...viewsState };
+        const results = [];
+
+        _viewsCaptureRunning = true;
+        if (copyBtn) copyBtn.disabled = true;
+        if (allBtn) { allBtn.disabled = true; allBtn.textContent = 'Starting...'; }
+
+        try {
+            await ensureHtml2CanvasLoaded();
+
+            for (let i = 0; i < presets.length; i++) {
+                const p = presets[i];
+                if (allBtn) allBtn.textContent = `Shot ${i + 1}/${presets.length}...`;
+                _setViewsCaptureStatus(`Capturing ${p.label} (${i + 1}/${presets.length})...`, '#7dd3fc');
+                _applyTemporaryViewsPreset(p);
+                await _waitViewsFrames(460);
+                const shotCanvas = await capturePreviewIframeCanvas(1.5);
+                const dims = document.getElementById('views-dim-readout')?.textContent || `${shotCanvas.width}×${shotCanvas.height}`;
+                results.push({ label: p.label, dims, canvas: shotCanvas });
+            }
+
+            const { title, slug } = _getViewsExportSlug();
+            const sheetCanvas = _buildAllViewsCompositeCanvas(results, title);
+            const blob = await _canvasToPngBlob(sheetCanvas);
+            const ts = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+            const fname = `${slug}_all_views_${ts}.png`;
+
+            const copied = await _tryCopyPngBlobToClipboard(blob);
+            _downloadPngBlob(blob, fname);
+
+            const statusMsg = copied
+                ? `Downloaded ${fname} & copied 5-view sheet to clipboard.`
+                : `Downloaded ${fname} (5-view composite PNG).`;
+            _setViewsCaptureStatus(statusMsg, '#6ee7b7');
+            if (typeof showStudioToast === 'function') showStudioToast(statusMsg, 'ok', 4200);
+        } catch (err) {
+            console.error('[Views All Shots] Error:', err);
+            _setViewsCaptureStatus(`All Views capture failed: ${err.message}`, '#fca5a5');
+            if (typeof showStudioToast === 'function') showStudioToast(`All Views failed: ${err.message}`, 'warn', 4200);
+        } finally {
+            Object.assign(viewsState, origState);
+            syncViewsControlsUI();
+            schedulePreviewViewportSync(true);
+            _viewsCaptureRunning = false;
+            if (copyBtn) copyBtn.disabled = false;
+            if (allBtn) {
+                allBtn.disabled = false;
+                allBtn.textContent = 'All Views';
+            }
+        }
+    }
+
+    function initViewsEngine() {
+        loadViewsState();
+        syncViewsControlsUI();
+        schedulePreviewViewportSync(false);
+
+        const stage = document.getElementById('views-stage');
+        if (stage && typeof ResizeObserver === 'function') {
+            const ro = new ResizeObserver(() => updatePreviewViewportGeometry());
+            ro.observe(stage);
+        }
+
+        const classTargets = [
+            document.getElementById('app-sidebar'),
+            ...VIEWS_SLIDEOUT_IDS.map(id => document.getElementById(id))
+        ].filter(Boolean);
+        if (classTargets.length && typeof MutationObserver === 'function') {
+            const mo = new MutationObserver(() => {
+                if (viewsState.panelMode === 'resize') schedulePreviewViewportSync(true);
+            });
+            classTargets.forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['class'] }));
+        }
+
+        window.addEventListener('resize', () => schedulePreviewViewportSync(false));
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initViewsEngine);
+    } else {
+        initViewsEngine();
+    }
 </script>
 </body>
 </html>

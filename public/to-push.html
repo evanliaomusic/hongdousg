@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- HongDou | 红豆 v2.3.20 -->
+<!-- HongDou | 🇸🇬 红豆 v2.3.21 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="hongdou-studio-bridge" content="enabled">
-    <title>HongDou | 红豆</title>
+    <title>HongDou | 🇸🇬 红豆</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Noto+Serif+SC:wght@400&display=swap" rel="stylesheet">
@@ -1135,10 +1135,30 @@
         @media (prefers-reduced-motion: reduce) {
             .bridge-orbital-ring, .bridge-orbital-ring-inner, .bridge-orbital-spark, .bridge-shimmer-fill { animation: none !important; }
         }
+
+        body.site-private-locked .main-container,
+        body.site-private-locked #sidebar-toggle-btn,
+        body.site-private-locked #app-sidebar,
+        body.site-private-locked #bridge-floating-loader,
+        body.site-private-locked #telemetry-overlay {
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        #private-gate-backdrop {
+            position: fixed; inset: 0; z-index: 9998;
+            background: radial-gradient(circle at 10% 20%, rgba(123, 67, 151, 0.28), transparent 45%),
+                        radial-gradient(circle at 80% 70%, rgba(220, 53, 69, 0.22), transparent 50%),
+                        linear-gradient(135deg, #0f0c29, #1b1942, #141428);
+            display: none; align-items: center; justify-content: center;
+            color: #e2e8f0; font-family: 'Montserrat', sans-serif; font-size: 13px;
+        }
+        #private-gate-backdrop.visible { display: flex; }
     </style>
 </head>
 <body>
 <div id="background-animation"></div>
+<div id="private-gate-backdrop"><div id="private-gate-status">Verifying access...</div></div>
 <div id="hd-toast-stack" aria-live="polite"></div>
 <div id="telemetry-overlay" aria-hidden="true"></div>
 <div id="bridge-floating-loader" aria-live="polite">
@@ -1168,7 +1188,7 @@
     <button type="button" class="bridge-new-item" onclick="openNewBridgeLlm('claude')">New Claude <span>claude.ai</span></button>
     <button type="button" class="bridge-new-item" onclick="openNewBridgeLlm('chatgpt')">New ChatGPT <span>chatgpt.com</span></button>
 </div>
-<div id="pin-overlay"><div id="pin-box"><h3 id="pin-title">Enter PIN</h3><p id="pin-subtitle" style="display: none; margin: -10px 0 14px 0; font-size: 12px; color: #94a3b8; max-width: 240px; line-height: 1.4;"></p><div id="pin-display"></div><div class="pin-grid"><button class="pin-btn" onclick="handlePinInput('1')">1</button><button class="pin-btn" onclick="handlePinInput('2')">2</button><button class="pin-btn" onclick="handlePinInput('3')">3</button><button class="pin-btn" onclick="handlePinInput('4')">4</button><button class="pin-btn" onclick="handlePinInput('5')">5</button><button class="pin-btn" onclick="handlePinInput('6')">6</button><button class="pin-btn" onclick="handlePinInput('7')">7</button><button class="pin-btn" onclick="handlePinInput('8')">8</button><button class="pin-btn" onclick="handlePinInput('9')">9</button><button class="pin-btn action" style="color: #ff5555;" onclick="handlePinInput('C')">CLR</button><button class="pin-btn" onclick="handlePinInput('0')">0</button><button class="pin-btn action" style="color: #55ff55;" onclick="handlePinInput('OK')">OK</button></div><div style="margin-top: 15px; display: flex; justify-content: center; gap: 16px; align-items: center;"><button id="pin-forgot-btn" style="display: none; background: none; border: none; color: #93c5fd; font-size: 12px; cursor: pointer; text-decoration: underline;" onclick="startForgotPasswordFlow()">Forgot Password?</button><button style="background: none; border: none; color: #777; font-size: 12px; cursor: pointer; text-decoration: underline;" onclick="closePinPad(false)">Cancel</button></div></div></div><div id="qr-overlay">
+<div id="pin-overlay"><div id="pin-box"><h3 id="pin-title">Enter PIN</h3><p id="pin-subtitle" style="display: none; margin: -10px 0 14px 0; font-size: 12px; color: #94a3b8; max-width: 240px; line-height: 1.4;"></p><div id="pin-display"></div><div class="pin-grid"><button class="pin-btn" onclick="handlePinInput('1')">1</button><button class="pin-btn" onclick="handlePinInput('2')">2</button><button class="pin-btn" onclick="handlePinInput('3')">3</button><button class="pin-btn" onclick="handlePinInput('4')">4</button><button class="pin-btn" onclick="handlePinInput('5')">5</button><button class="pin-btn" onclick="handlePinInput('6')">6</button><button class="pin-btn" onclick="handlePinInput('7')">7</button><button class="pin-btn" onclick="handlePinInput('8')">8</button><button class="pin-btn" onclick="handlePinInput('9')">9</button><button class="pin-btn action" style="color: #ff5555;" onclick="handlePinInput('C')">CLR</button><button class="pin-btn" onclick="handlePinInput('0')">0</button><button class="pin-btn action" style="color: #55ff55;" onclick="handlePinInput('OK')">OK</button></div><div style="margin-top: 15px; display: flex; justify-content: center; gap: 16px; align-items: center;"><button id="pin-forgot-btn" style="display: none; background: none; border: none; color: #93c5fd; font-size: 12px; cursor: pointer; text-decoration: underline;" onclick="startForgotPasswordFlow()">Forgot Password?</button><button id="pin-cancel-btn" style="background: none; border: none; color: #777; font-size: 12px; cursor: pointer; text-decoration: underline;" onclick="closePinPad(false)">Cancel</button></div></div></div><div id="qr-overlay">
     <div style="color: white; margin-bottom: 15px; font-weight: bold; font-family: sans-serif;">Scan Gemini API Key QR</div>
     <div id="qr-reader"></div>
     <button id="qr-close-btn" onclick="closeQrScanner()">Cancel Scan</button>
@@ -1188,10 +1208,17 @@
 <div id="app-sidebar" class="closed">
     <div class="header-left">
         <div class="app-title">
-            <div style="display: flex; align-items: center;">红豆SG | HongDouSG <span id="sidebar-sync-status" title="Sync Status: Offline (Click to configure Firebase)" onclick="configureFirebasePrompt()"></span></div>
+            <div style="display: flex; align-items: center;">🇸🇬 红豆SG | HongDouSG <span id="sidebar-sync-status" title="Sync Status: Offline (Click to configure Firebase)" onclick="configureFirebasePrompt()"></span></div>
             <div class="subtitle">A Singaporean App Creator</div>
         </div>
-        <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px; width: 100%;">
+        <div id="website-private-row" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 7px 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-color); box-sizing: border-box;" title="Require password before anyone can access the website (saved in IndexedDB after first unlock)">
+            <span style="font-size: 11.5px; font-weight: 600; color: var(--text-color); user-select: none;">Make Website Private</span>
+            <label class="toggle-switch" style="margin-left: auto; flex-shrink: 0;">
+                <input type="checkbox" id="make-website-private-toggle" checked onchange="handleWebsitePrivateToggleChange(this.checked)">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div style="margin-top: 4px; display: flex; flex-direction: column; gap: 8px; width: 100%;">
             <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 2px;">
                 <label id="upgrader-label" style="font-size: 11px; text-transform: uppercase; color: var(--text-color); opacity: 0.6; letter-spacing: 1px; margin-bottom: 0;">Manual Upgrader</label>
                 <div class="upgrader-mode-switch" role="tablist" aria-label="Upgrader Mode">
@@ -1971,13 +1998,28 @@
 
     // Deployed Google Apps Script Web App (/exec) URL for owner-only TOTP recovery.
     const RECOVERY_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzP5sj6zxXViqjPfLLkycw6aCJga3wbwtgo481DCn_bAX-AT7tp59b3ivt2u2-OaTCgqA/exec';
-    let pinState = { mode: 'check', input: '', temp: '' };
+    const WEBSITE_PRIVATE_LS_KEY = 'hongdouWebsitePrivate';
+    const WEBSITE_PRIVATE_DB_KEY = 'hongdou_website_private';
+    const PRIVATE_AUTH_DB_KEY = 'hongdou_private_access_auth';
+    const LOCAL_PRIVATE_PIN_DB_KEY = 'hongdou_local_private_pin';
+
+    let pinState = { mode: 'check', input: '', temp: '', isSiteGate: false, openSidebarOnUnlock: false };
     let remotePin = null;
     let remotePinVersion = null;
     let activeTabPin = null;
     let activeTabPinVersion = null;
     let isUpdatingAdminPin = false;
     let isVerifyingRecovery = false;
+    let websitePrivateEnabled = localStorage.getItem(WEBSITE_PRIVATE_LS_KEY) !== 'false';
+    let isPrivateSiteLocked = websitePrivateEnabled;
+    let previewDeferredWhileLocked = false;
+    let firebaseSyncBootSettled = false;
+
+    if (isPrivateSiteLocked) {
+        document.body.classList.add('site-private-locked');
+        const gateBackdrop = document.getElementById('private-gate-backdrop');
+        if (gateBackdrop) gateBackdrop.classList.add('visible');
+    }
 
     const geminiModels = [
         { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', limit: 20 },
@@ -2249,6 +2291,9 @@
         if (clearLocalStorage) {
             localStorage.removeItem('savedAdminPin');
             localStorage.removeItem('savedAdminPinVersion');
+            if (typeof deleteAssetData === 'function') {
+                deleteAssetData(PRIVATE_AUTH_DB_KEY).catch(() => {});
+            }
         }
         const sidebar = document.getElementById('app-sidebar');
         if (sidebar) sidebar.classList.add('closed');
@@ -2260,6 +2305,9 @@
         if (wasActive && reasonMsg) {
             if (typeof showStudioToast === 'function') showStudioToast(reasonMsg, 'warn', 4500);
             else alert(reasonMsg);
+        }
+        if (websitePrivateEnabled && (clearLocalStorage || !isStoredAdminSessionValid())) {
+            lockPrivateWebsiteView();
         }
     }
 
@@ -2328,11 +2376,147 @@
         }
     }
 
+    function syncWebsitePrivateToggleUI() {
+        const el = document.getElementById('make-website-private-toggle');
+        if (el) el.checked = Boolean(websitePrivateEnabled);
+    }
+
+    async function savePrivateAuthToIndexedDB(pin, pinVersion) {
+        try {
+            await saveAssetData(PRIVATE_AUTH_DB_KEY, {
+                pin: String(pin),
+                pinVersion: pinVersion ? String(pinVersion) : null,
+                savedAt: Date.now()
+            });
+        } catch (err) {
+            console.warn('Failed to save private auth to IndexedDB:', err);
+        }
+    }
+
+    async function checkIndexedDbPrivateAuthMatches(expectedPin, expectedVer) {
+        if (!expectedPin) return false;
+        try {
+            const rec = await getAssetData(PRIVATE_AUTH_DB_KEY);
+            if (!rec || !rec.pin || String(rec.pin) !== String(expectedPin)) return false;
+            if (expectedVer && rec.pinVersion !== expectedVer) return false;
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function unlockPrivateWebsiteView(renderPreviewNow = true) {
+        isPrivateSiteLocked = false;
+        document.body.classList.remove('site-private-locked');
+        const backdrop = document.getElementById('private-gate-backdrop');
+        if (backdrop) backdrop.classList.remove('visible');
+        if (pinState.isSiteGate) {
+            pinState.isSiteGate = false;
+            const overlay = document.getElementById('pin-overlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+        if (renderPreviewNow && previewDeferredWhileLocked) {
+            previewDeferredWhileLocked = false;
+            if (typeof updatePreview === 'function') updatePreview();
+        }
+    }
+
+    function lockPrivateWebsiteView() {
+        isPrivateSiteLocked = true;
+        document.body.classList.add('site-private-locked');
+        const backdrop = document.getElementById('private-gate-backdrop');
+        const statusEl = document.getElementById('private-gate-status');
+        if (statusEl) statusEl.textContent = 'Private Website — Password Required';
+        if (backdrop) backdrop.classList.add('visible');
+
+        const sidebar = document.getElementById('app-sidebar');
+        if (sidebar) sidebar.classList.add('closed');
+        closeAllAdminPanels();
+
+        pinState.input = '';
+        pinState.temp = '';
+        pinState.isSiteGate = true;
+        pinState.openSidebarOnUnlock = false;
+        if (!remotePin) {
+            configurePinModalUi('setup_1', 'Set Website Password', 'Website is private. Create a 4–6 digit password to protect access.');
+        } else {
+            configurePinModalUi('unlock', 'Private Website', 'Enter the password to access this website.');
+        }
+        updatePinDisplay();
+        const overlay = document.getElementById('pin-overlay');
+        if (overlay) overlay.style.display = 'flex';
+    }
+
+    function handleWebsitePrivateToggleChange(checked) {
+        websitePrivateEnabled = Boolean(checked);
+        try { localStorage.setItem(WEBSITE_PRIVATE_LS_KEY, websitePrivateEnabled ? 'true' : 'false'); } catch (e) {}
+        if (typeof saveAssetData === 'function') {
+            saveAssetData(WEBSITE_PRIVATE_DB_KEY, websitePrivateEnabled).catch(() => {});
+        }
+        syncWebsitePrivateToggleUI();
+        if (syncReference && hasLoadedRemoteSync && isTeacherSessionAuthorized()) {
+            syncReference.update({ websitePrivate: websitePrivateEnabled, timestamp: Date.now() }).catch(() => {});
+        }
+        if (typeof showStudioToast === 'function') {
+            showStudioToast(
+                websitePrivateEnabled
+                    ? 'Website is now private (visitors must enter password once).'
+                    : 'Website is now public (no password required to view).',
+                websitePrivateEnabled ? 'ok' : 'info',
+                3200
+            );
+        }
+    }
+
+    async function evaluatePrivateWebsiteGateOnBoot() {
+        try {
+            const dbPriv = await getAssetData(WEBSITE_PRIVATE_DB_KEY);
+            if (typeof dbPriv === 'boolean' && localStorage.getItem(WEBSITE_PRIVATE_LS_KEY) === null) {
+                websitePrivateEnabled = dbPriv;
+                try { localStorage.setItem(WEBSITE_PRIVATE_LS_KEY, dbPriv ? 'true' : 'false'); } catch (e) {}
+            }
+        } catch (e) {}
+        syncWebsitePrivateToggleUI();
+
+        if (!syncReference && !remotePin) {
+            try {
+                const localRec = await getAssetData(LOCAL_PRIVATE_PIN_DB_KEY);
+                if (localRec && localRec.pin) {
+                    remotePin = String(localRec.pin);
+                    remotePinVersion = localRec.pinVersion ? String(localRec.pinVersion) : null;
+                }
+            } catch (e) {}
+        }
+
+        if (!websitePrivateEnabled) {
+            unlockPrivateWebsiteView(true);
+            return;
+        }
+
+        if (remotePin) {
+            const dbValid = await checkIndexedDbPrivateAuthMatches(remotePin, remotePinVersion);
+            const lsValid = isStoredAdminSessionValid();
+            if (dbValid || lsValid) {
+                activeTabPin = remotePin;
+                activeTabPinVersion = remotePinVersion;
+                localStorage.setItem('savedAdminPin', remotePin);
+                if (remotePinVersion) localStorage.setItem('savedAdminPinVersion', remotePinVersion);
+                else localStorage.removeItem('savedAdminPinVersion');
+                if (!dbValid) await savePrivateAuthToIndexedDB(remotePin, remotePinVersion);
+                unlockPrivateWebsiteView(true);
+                return;
+            }
+        }
+
+        lockPrivateWebsiteView();
+    }
+
     function configurePinModalUi(mode, titleText, subtitleText = '') {
         pinState.mode = mode;
         const title = document.getElementById('pin-title');
         const subtitle = document.getElementById('pin-subtitle');
         const forgotBtn = document.getElementById('pin-forgot-btn');
+        const cancelBtn = document.getElementById('pin-cancel-btn');
         if (title) title.textContent = titleText;
         if (subtitle) {
             if (subtitleText) {
@@ -2345,6 +2529,9 @@
         }
         if (forgotBtn) {
             forgotBtn.style.display = (mode === 'unlock') ? 'inline-block' : 'none';
+        }
+        if (cancelBtn) {
+            cancelBtn.style.display = pinState.isSiteGate ? 'none' : 'inline-block';
         }
     }
 
@@ -2359,7 +2546,7 @@
         updatePinDisplay();
     }
 
-    function toggleSidebar() {
+    async function toggleSidebar() {
         validateActiveAdminSession();
         const sidebar = document.getElementById('app-sidebar');
         if (!sidebar.classList.contains('closed')) {
@@ -2367,7 +2554,15 @@
             if (typeof _syncFloatingBridgeLoader === 'function') _syncFloatingBridgeLoader();
             return;
         }
-        if (isStoredAdminSessionValid()) {
+        let authorized = isStoredAdminSessionValid();
+        if (!authorized && remotePin) {
+            authorized = await checkIndexedDbPrivateAuthMatches(remotePin, remotePinVersion);
+            if (authorized) {
+                localStorage.setItem('savedAdminPin', remotePin);
+                if (remotePinVersion) localStorage.setItem('savedAdminPinVersion', remotePinVersion);
+            }
+        }
+        if (authorized) {
             activeTabPin = remotePin;
             activeTabPinVersion = remotePinVersion;
             sidebar.classList.remove('closed');
@@ -2376,6 +2571,8 @@
         }
         pinState.input = '';
         pinState.temp = '';
+        pinState.isSiteGate = false;
+        pinState.openSidebarOnUnlock = true;
         if (!remotePin) {
             configurePinModalUi('setup_1', 'Set Global PIN (DB)');
         } else {
@@ -2414,7 +2611,7 @@
             else if (k === 'Enter') handlePinInput('OK');
             else if (k === 'Backspace') handlePinInput('BACK');
             else if (k === 'Delete' || k.toUpperCase() === 'C') handlePinInput('C');
-            else if (k === 'Escape') closePinPad(false);
+            else if (k === 'Escape' && !pinState.isSiteGate) closePinPad(false);
         }
     });
 
@@ -2434,11 +2631,12 @@
                 activeTabPinVersion = newVer;
                 localStorage.setItem('savedAdminPin', newPin);
                 localStorage.setItem('savedAdminPinVersion', newVer);
+                await savePrivateAuthToIndexedDB(newPin, newVer);
 
                 if (syncReference) {
                     isUpdatingAdminPin = true;
                     try {
-                        await syncReference.update({ adminPin: newPin, adminPinVersion: newVer });
+                        await syncReference.update({ adminPin: newPin, adminPinVersion: newVer, websitePrivate: websitePrivateEnabled });
                         alert("Global PIN Saved! Any sessions using an old password will be kicked out immediately.");
                     } catch (err) {
                         alert("Failed to update PIN in Database: " + err.message);
@@ -2447,14 +2645,17 @@
                     }
                     closePinPad(true);
                 } else {
-                    alert("Offline Mode: PIN set for this session.");
+                    try {
+                        await saveAssetData(LOCAL_PRIVATE_PIN_DB_KEY, { pin: newPin, pinVersion: newVer });
+                    } catch (e) {}
+                    alert("Offline Mode: Password saved to IndexedDB.");
                     closePinPad(true);
                 }
             } else {
                 alert("PINs did not match. Try again.");
                 pinState.input = '';
                 pinState.temp = '';
-                configurePinModalUi('setup_1', 'Set Global PIN (DB)');
+                configurePinModalUi('setup_1', pinState.isSiteGate ? 'Set Website Password' : 'Set Global PIN (DB)');
             }
         } else if (pinState.mode === 'unlock') {
             if (pinState.input === remotePin) {
@@ -2463,6 +2664,7 @@
                 localStorage.setItem('savedAdminPin', remotePin);
                 if (remotePinVersion) localStorage.setItem('savedAdminPinVersion', remotePinVersion);
                 else localStorage.removeItem('savedAdminPinVersion');
+                await savePrivateAuthToIndexedDB(remotePin, remotePinVersion);
                 closePinPad(true);
             } else {
                 alert("Incorrect PIN.");
@@ -2506,6 +2708,8 @@
     function resetPin() {
         pinState.input = '';
         pinState.temp = '';
+        pinState.isSiteGate = false;
+        pinState.openSidebarOnUnlock = false;
         configurePinModalUi(
             'setup_1',
             'Set New Global PIN',
@@ -2515,21 +2719,38 @@
         document.getElementById('pin-overlay').style.display = 'flex';
     }
 
-    function logout() {
+    async function logout() {
         activeTabPin = null;
         activeTabPinVersion = null;
         localStorage.removeItem('savedAdminPin');
         localStorage.removeItem('savedAdminPinVersion');
+        if (typeof deleteAssetData === 'function') {
+            await deleteAssetData(PRIVATE_AUTH_DB_KEY).catch(() => {});
+        }
         closeAllAdminPanels();
         document.getElementById('app-sidebar').classList.add('closed');
-        alert("Logged out successfully.");
+        if (websitePrivateEnabled) {
+            lockPrivateWebsiteView();
+        } else {
+            alert("Logged out successfully.");
+        }
     }
 
     function closePinPad(success) {
         isVerifyingRecovery = false;
+        if (!success && pinState.isSiteGate) return;
+        const wasSiteGate = pinState.isSiteGate;
+        const shouldOpenSidebar = pinState.openSidebarOnUnlock;
+        pinState.isSiteGate = false;
+        pinState.openSidebarOnUnlock = false;
         document.getElementById('pin-overlay').style.display = 'none';
         if (success) {
-            document.getElementById('app-sidebar').classList.remove('closed');
+            if (wasSiteGate) {
+                unlockPrivateWebsiteView(true);
+            }
+            if (!wasSiteGate || shouldOpenSidebar) {
+                document.getElementById('app-sidebar').classList.remove('closed');
+            }
             if (typeof _syncFloatingBridgeLoader === 'function') _syncFloatingBridgeLoader();
         }
     } let language = 'en';
@@ -3956,6 +4177,10 @@
     }
 
     async function updatePreview(htmlOverride = null) {
+        if (isPrivateSiteLocked && htmlOverride === null) {
+            previewDeferredWhileLocked = true;
+            return;
+        }
         if (htmlOverride === null) {
             syncBridgeToggleFromCode();
             if (typeof syncDesignControlsFromCode === 'function' && !window._isApplyingDesign) {
@@ -4120,7 +4345,10 @@
         }, true);
         initGeminiUsage();
         initAppSettings();
-        startRealtimeSync(); // Auto-start if config exists
+        syncWebsitePrivateToggleUI();
+        startRealtimeSync().then((connected) => {
+            if (!connected) evaluatePrivateWebsiteGateOnBoot();
+        }).catch(() => evaluatePrivateWebsiteGateOnBoot());
         hydrateDesignPreferencesSync();
         loadVersionsFromStorage();
         if (versionData.length === 0) {
@@ -4429,11 +4657,16 @@
         };
 
         syncReference.on('value', (snapshot) => {
+            const isFirstRemoteSnapshot = !hasLoadedRemoteSync;
             hasLoadedRemoteSync = true;
             const data = snapshot.val();
             if (!data) {
                 remotePin = null;
                 remotePinVersion = null;
+                if (isFirstRemoteSnapshot && !firebaseSyncBootSettled) {
+                    firebaseSyncBootSettled = true;
+                    evaluatePrivateWebsiteGateOnBoot();
+                }
                 validateActiveAdminSession();
                 flushDeferredGlobalSyncs();
                 return;
@@ -4441,12 +4674,25 @@
 
             isReceivingUpdate = true;
 
+            if (typeof data.websitePrivate === 'boolean') {
+                websitePrivateEnabled = data.websitePrivate;
+                try { localStorage.setItem(WEBSITE_PRIVATE_LS_KEY, websitePrivateEnabled ? 'true' : 'false'); } catch (e) {}
+                if (typeof saveAssetData === 'function') saveAssetData(WEBSITE_PRIVATE_DB_KEY, websitePrivateEnabled).catch(() => {});
+                syncWebsitePrivateToggleUI();
+            }
+
             if (data.adminPin) {
                 remotePin = String(data.adminPin);
                 remotePinVersion = data.adminPinVersion ? String(data.adminPinVersion) : null;
             } else {
                 remotePin = null;
                 remotePinVersion = null;
+            }
+            if (isFirstRemoteSnapshot && !firebaseSyncBootSettled) {
+                firebaseSyncBootSettled = true;
+                evaluatePrivateWebsiteGateOnBoot();
+            } else if (!websitePrivateEnabled && isPrivateSiteLocked) {
+                unlockPrivateWebsiteView(true);
             }
             validateActiveAdminSession();
 
@@ -4501,7 +4747,7 @@
     async function startRealtimeSync() {
         if (typeof firebase === 'undefined') {
             setSyncStatus('SDK Offline', '#dc3545');
-            return;
+            return false;
         }
         let config;
         try {
@@ -4520,14 +4766,14 @@
         } catch (e) {
             const fbInput = document.getElementById('firebase-config');
             const configStr = ((fbInput ? fbInput.value : '') || localStorage.getItem('firebaseConfig') || '').trim();
-            if (!configStr) { setSyncStatus('No Config', '#555'); return; }
+            if (!configStr) { setSyncStatus('No Config', '#555'); return false; }
             let cleanConfig = configStr;
             if (cleanConfig.includes('=')) cleanConfig = cleanConfig.substring(cleanConfig.indexOf('=') + 1).trim();
             if (cleanConfig.endsWith(';')) cleanConfig = cleanConfig.slice(0, -1);
             try {
                 config = new Function('return ' + cleanConfig)();
             } catch (err) {
-                setSyncStatus('Error', '#dc3545'); return;
+                setSyncStatus('Error', '#dc3545'); return false;
             }
         }
 
@@ -4576,10 +4822,18 @@
             });
 
             bindProjectSyncRef(safeTitle);
+            setTimeout(() => {
+                if (!firebaseSyncBootSettled) {
+                    firebaseSyncBootSettled = true;
+                    evaluatePrivateWebsiteGateOnBoot();
+                }
+            }, 3500);
+            return true;
 
         } catch (e) {
             console.error(e);
             setSyncStatus('Error', '#dc3545');
+            return false;
         }
     }
 
@@ -4820,6 +5074,7 @@
                 versions: versionData || [],
                 activeVersion: currentlySelectedVersionId || null,
                 manualInput: document.getElementById('manual-input') ? document.getElementById('manual-input').value : '',
+                websitePrivate: websitePrivateEnabled,
                 timestamp: Date.now()
             };
             syncReference.update(data).then(() => {

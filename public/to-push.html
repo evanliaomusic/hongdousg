@@ -1158,7 +1158,10 @@
 </head>
 <body>
 <div id="background-animation"></div>
-<div id="private-gate-backdrop"><div id="private-gate-status">Verifying access...</div></div>
+<div id="private-gate-backdrop" style="flex-direction: column; gap: 14px; text-align: center; padding: 24px;">
+    <div id="private-gate-status">Connecting &amp; verifying access...</div>
+    <button type="button" id="private-gate-retry-btn" class="action-button" style="display: none; background-color: var(--primary-color); padding: 8px 18px; font-size: 12.5px; font-weight: 700;" onclick="retryFirebaseGateConnection()">Retry Connection</button>
+</div>
 <div id="hd-toast-stack" aria-live="polite"></div>
 <div id="telemetry-overlay" aria-hidden="true"></div>
 <div id="bridge-floating-loader" aria-live="polite">
@@ -2003,7 +2006,7 @@
     const PRIVATE_AUTH_DB_KEY = 'hongdou_private_access_auth';
     const LOCAL_PRIVATE_PIN_DB_KEY = 'hongdou_local_private_pin';
 
-    let pinState = { mode: 'check', input: '', temp: '', isSiteGate: false, openSidebarOnUnlock: false };
+    let pinState = { mode: 'check', input: '', temp: '', isSiteGate: false, openSidebarOnUnlock: false, allowOverwriteExistingPin: false };
     let remotePin = null;
     let remotePinVersion = null;
     let activeTabPin = null;
@@ -2014,6 +2017,10 @@
     let isPrivateSiteLocked = websitePrivateEnabled;
     let previewDeferredWhileLocked = false;
     let firebaseSyncBootSettled = false;
+    let firebaseSyncState = 'initializing'; // 'initializing' | 'connecting' | 'ready' | 'no_config' | 'network_error'
+    let slowBootNoticeTimer = null;
+    let globalAuthData = null;
+    let projectAuthData = null;
 
     if (isPrivateSiteLocked) {
         document.body.classList.add('site-private-locked');
@@ -2313,6 +2320,7 @@
 
     function validateActiveAdminSession() {
         if (isUpdatingAdminPin) return;
+        if (firebaseSyncState !== 'no_config' && (!hasLoadedRemoteSync || !hasLoadedGlobalAuth)) return;
         const savedPin = localStorage.getItem('savedAdminPin');
         const savedVer = localStorage.getItem('savedAdminPinVersion');
 
@@ -2405,11 +2413,35 @@
         }
     }
 
+    function updatePrivateGateOverlay(statusText, showRetry = false) {
+        const backdrop = document.getElementById('private-gate-backdrop');
+        const statusEl = document.getElementById('private-gate-status');
+        const retryBtn = document.getElementById('private-gate-retry-btn');
+        if (statusEl && statusText) statusEl.textContent = statusText;
+        if (retryBtn) retryBtn.style.display = showRetry ? 'inline-block' : 'none';
+        if (backdrop && isPrivateSiteLocked) backdrop.classList.add('visible');
+    }
+
+    async function retryFirebaseGateConnection() {
+        updatePrivateGateOverlay('Connecting & verifying access...', false);
+        const connected = await startRealtimeSync();
+        if (!connected) {
+            await evaluatePrivateWebsiteGateOnBoot();
+        }
+    }
+
+    function canSafelyEnterSetupPinMode() {
+        if (firebaseSyncState === 'no_config') return true;
+        return firebaseSyncState === 'ready' && hasLoadedRemoteSync && hasLoadedGlobalAuth && !remotePin;
+    }
+
     function unlockPrivateWebsiteView(renderPreviewNow = true) {
         isPrivateSiteLocked = false;
         document.body.classList.remove('site-private-locked');
         const backdrop = document.getElementById('private-gate-backdrop');
         if (backdrop) backdrop.classList.remove('visible');
+        const retryBtn = document.getElementById('private-gate-retry-btn');
+        if (retryBtn) retryBtn.style.display = 'none';
         if (pinState.isSiteGate) {
             pinState.isSiteGate = false;
             const overlay = document.getElementById('pin-overlay');
@@ -2424,20 +2456,32 @@
     function lockPrivateWebsiteView() {
         isPrivateSiteLocked = true;
         document.body.classList.add('site-private-locked');
-        const backdrop = document.getElementById('private-gate-backdrop');
-        const statusEl = document.getElementById('private-gate-status');
-        if (statusEl) statusEl.textContent = 'Private Website — Password Required';
-        if (backdrop) backdrop.classList.add('visible');
-
         const sidebar = document.getElementById('app-sidebar');
         if (sidebar) sidebar.classList.add('closed');
         closeAllAdminPanels();
+
+        if (firebaseSyncState === 'initializing' || firebaseSyncState === 'connecting' || (syncReference && (!hasLoadedRemoteSync || !hasLoadedGlobalAuth))) {
+            const overlay = document.getElementById('pin-overlay');
+            if (overlay && pinState.isSiteGate) overlay.style.display = 'none';
+            updatePrivateGateOverlay('Connecting & verifying access...', false);
+            return;
+        }
+
+        if (firebaseSyncState === 'network_error') {
+            const overlay = document.getElementById('pin-overlay');
+            if (overlay && pinState.isSiteGate) overlay.style.display = 'none';
+            updatePrivateGateOverlay('Unable to verify password (slow or offline connection). Please retry.', true);
+            return;
+        }
+
+        updatePrivateGateOverlay('Private Website — Password Required', false);
 
         pinState.input = '';
         pinState.temp = '';
         pinState.isSiteGate = true;
         pinState.openSidebarOnUnlock = false;
-        if (!remotePin) {
+        pinState.allowOverwriteExistingPin = false;
+        if (!remotePin && canSafelyEnterSetupPinMode()) {
             configurePinModalUi('setup_1', 'Set Website Password', 'Website is private. Create a 4–6 digit password to protect access.');
         } else {
             configurePinModalUi('unlock', 'Private Website', 'Enter the password to access this website.');
@@ -2457,6 +2501,9 @@
         if (syncReference && hasLoadedRemoteSync && isTeacherSessionAuthorized()) {
             syncReference.update({ websitePrivate: websitePrivateEnabled, timestamp: Date.now() }).catch(() => {});
         }
+        if (authSyncReference && hasLoadedGlobalAuth && isTeacherSessionAuthorized()) {
+            authSyncReference.update({ websitePrivate: websitePrivateEnabled, updatedAt: Date.now() }).catch(() => {});
+        }
         if (typeof showStudioToast === 'function') {
             showStudioToast(
                 websitePrivateEnabled
@@ -2469,24 +2516,41 @@
     }
 
     async function evaluatePrivateWebsiteGateOnBoot() {
-        try {
-            const dbPriv = await getAssetData(WEBSITE_PRIVATE_DB_KEY);
-            if (typeof dbPriv === 'boolean' && localStorage.getItem(WEBSITE_PRIVATE_LS_KEY) === null) {
-                websitePrivateEnabled = dbPriv;
-                try { localStorage.setItem(WEBSITE_PRIVATE_LS_KEY, dbPriv ? 'true' : 'false'); } catch (e) {}
+        if (firebaseSyncState === 'initializing' || firebaseSyncState === 'connecting') {
+            isPrivateSiteLocked = websitePrivateEnabled;
+            if (isPrivateSiteLocked) {
+                document.body.classList.add('site-private-locked');
+                updatePrivateGateOverlay('Connecting & verifying access...', false);
             }
-        } catch (e) {}
-        syncWebsitePrivateToggleUI();
+            return;
+        }
 
-        if (!syncReference && !remotePin) {
+        if (firebaseSyncState === 'network_error') {
+            if (websitePrivateEnabled) {
+                lockPrivateWebsiteView();
+            }
+            return;
+        }
+
+        if (firebaseSyncState === 'no_config') {
             try {
-                const localRec = await getAssetData(LOCAL_PRIVATE_PIN_DB_KEY);
-                if (localRec && localRec.pin) {
-                    remotePin = String(localRec.pin);
-                    remotePinVersion = localRec.pinVersion ? String(localRec.pinVersion) : null;
+                const dbPriv = await getAssetData(WEBSITE_PRIVATE_DB_KEY);
+                if (typeof dbPriv === 'boolean' && localStorage.getItem(WEBSITE_PRIVATE_LS_KEY) === null) {
+                    websitePrivateEnabled = dbPriv;
+                    try { localStorage.setItem(WEBSITE_PRIVATE_LS_KEY, dbPriv ? 'true' : 'false'); } catch (e) {}
                 }
             } catch (e) {}
+            if (!remotePin) {
+                try {
+                    const localRec = await getAssetData(LOCAL_PRIVATE_PIN_DB_KEY);
+                    if (localRec && localRec.pin) {
+                        remotePin = String(localRec.pin);
+                        remotePinVersion = localRec.pinVersion ? String(localRec.pinVersion) : null;
+                    }
+                } catch (e) {}
+            }
         }
+        syncWebsitePrivateToggleUI();
 
         if (!websitePrivateEnabled) {
             unlockPrivateWebsiteView(true);
@@ -2538,6 +2602,7 @@
     function startForgotPasswordFlow() {
         pinState.input = '';
         pinState.temp = '';
+        pinState.allowOverwriteExistingPin = false;
         configurePinModalUi(
             'recovery_totp',
             'Authenticator Recovery',
@@ -2552,6 +2617,17 @@
         if (!sidebar.classList.contains('closed')) {
             sidebar.classList.add('closed');
             if (typeof _syncFloatingBridgeLoader === 'function') _syncFloatingBridgeLoader();
+            return;
+        }
+        if (firebaseSyncState === 'initializing' || firebaseSyncState === 'connecting' || (syncReference && (!hasLoadedRemoteSync || !hasLoadedGlobalAuth))) {
+            if (typeof showStudioToast === 'function') showStudioToast('Connecting to database to verify PIN — please wait...', 'warn', 3200);
+            else alert('Connecting to database to verify PIN — please wait...');
+            return;
+        }
+        if (firebaseSyncState === 'network_error') {
+            if (typeof showStudioToast === 'function') showStudioToast('Cannot verify PIN while offline. Retrying connection...', 'warn', 3500);
+            else alert('Cannot verify PIN while offline. Retrying connection...');
+            startRealtimeSync();
             return;
         }
         let authorized = isStoredAdminSessionValid();
@@ -2573,7 +2649,8 @@
         pinState.temp = '';
         pinState.isSiteGate = false;
         pinState.openSidebarOnUnlock = true;
-        if (!remotePin) {
+        pinState.allowOverwriteExistingPin = false;
+        if (!remotePin && canSafelyEnterSetupPinMode()) {
             configurePinModalUi('setup_1', 'Set Global PIN (DB)');
         } else {
             configurePinModalUi('unlock', 'Enter Global PIN');
@@ -2616,6 +2693,30 @@
     });
 
     async function processPinSubmit() {
+        if (pinState.mode === 'setup_1' || pinState.mode === 'setup_2') {
+            if (firebaseSyncState === 'initializing' || firebaseSyncState === 'connecting' || (syncReference && (!hasLoadedRemoteSync || !hasLoadedGlobalAuth))) {
+                alert("Still connecting to database. Please wait before setting a password.");
+                pinState.input = '';
+                pinState.temp = '';
+                updatePinDisplay();
+                return;
+            }
+            if (firebaseSyncState === 'network_error') {
+                alert("Cannot set password while offline.");
+                pinState.input = '';
+                pinState.temp = '';
+                updatePinDisplay();
+                return;
+            }
+            if (remotePin && !pinState.allowOverwriteExistingPin) {
+                pinState.input = '';
+                pinState.temp = '';
+                configurePinModalUi('unlock', pinState.isSiteGate ? 'Private Website' : 'Enter Global PIN', 'A password is already set. Please enter it to unlock.');
+                updatePinDisplay();
+                return;
+            }
+        }
+
         if (pinState.mode === 'setup_1') {
             if (pinState.input.length < 4) { alert("PIN must be at least 4 digits."); return; }
             pinState.temp = pinState.input;
@@ -2625,6 +2726,8 @@
             if (pinState.input === pinState.temp) {
                 const newPin = pinState.input;
                 const newVer = generatePinVersion();
+                const wasOverwriting = Boolean(pinState.allowOverwriteExistingPin);
+                pinState.allowOverwriteExistingPin = false;
                 remotePin = newPin;
                 remotePinVersion = newVer;
                 activeTabPin = newPin;
@@ -2637,7 +2740,14 @@
                     isUpdatingAdminPin = true;
                     try {
                         await syncReference.update({ adminPin: newPin, adminPinVersion: newVer, websitePrivate: websitePrivateEnabled });
-                        alert("Global PIN Saved! Any sessions using an old password will be kicked out immediately.");
+                        if (authSyncReference) {
+                            await authSyncReference.update({ adminPin: newPin, adminPinVersion: newVer, websitePrivate: websitePrivateEnabled, updatedAt: Date.now() }).catch(() => {});
+                        }
+                        if (!wasOverwriting && typeof showStudioToast === 'function') {
+                            showStudioToast("Global PIN saved!", 'ok', 2800);
+                        } else {
+                            alert("Global PIN Saved! Any sessions using an old password will be kicked out immediately.");
+                        }
                     } catch (err) {
                         alert("Failed to update PIN in Database: " + err.message);
                     } finally {
@@ -2658,6 +2768,12 @@
                 configurePinModalUi('setup_1', pinState.isSiteGate ? 'Set Website Password' : 'Set Global PIN (DB)');
             }
         } else if (pinState.mode === 'unlock') {
+            if (!remotePin) {
+                alert("Verifying password with server — please try again in a moment.");
+                pinState.input = '';
+                updatePinDisplay();
+                return;
+            }
             if (pinState.input === remotePin) {
                 activeTabPin = remotePin;
                 activeTabPinVersion = remotePinVersion;
@@ -2684,6 +2800,7 @@
                 if (result.ok) {
                     pinState.input = '';
                     pinState.temp = '';
+                    pinState.allowOverwriteExistingPin = true;
                     configurePinModalUi(
                         'setup_1',
                         'Set New Global PIN',
@@ -2706,10 +2823,15 @@
     }
 
     function resetPin() {
+        if (!isTeacherSessionAuthorized()) {
+            alert("You must be unlocked as an admin to change the password.");
+            return;
+        }
         pinState.input = '';
         pinState.temp = '';
         pinState.isSiteGate = false;
         pinState.openSidebarOnUnlock = false;
+        pinState.allowOverwriteExistingPin = true;
         configurePinModalUi(
             'setup_1',
             'Set New Global PIN',
@@ -4592,12 +4714,14 @@
 
     let firebaseDb = null;
     let syncReference = null;
+    let authSyncReference = null;
     let skillsSyncReference = null;
     let prefsSyncReference = null;
     let isReceivingUpdate = false;
     let isReceivingSkillsUpdate = false;
     let isReceivingPrefsUpdate = false;
     let hasLoadedRemoteSync = false;
+    let hasLoadedGlobalAuth = false;
     let hasLoadedGlobalSkills = false;
     let hasLoadedGlobalPrefs = false;
     let broadcastTimeout = null;
@@ -4606,12 +4730,73 @@
     let currentSyncedSafeTitle = null;
 
     function isTeacherSessionAuthorized() {
+        if (firebaseSyncState !== 'no_config' && (!hasLoadedRemoteSync || !hasLoadedGlobalAuth)) return false;
         if (!remotePin) return true;
         if (activeTabPin !== null) {
             if (activeTabPin !== remotePin) return false;
             if (remotePinVersion && activeTabPinVersion !== remotePinVersion) return false;
         }
         return isStoredAdminSessionValid();
+    }
+
+    function recomputeEffectiveRemoteAuth() {
+        let nextPriv = null;
+        if (projectAuthData && typeof projectAuthData.websitePrivate === 'boolean') {
+            nextPriv = projectAuthData.websitePrivate;
+        } else if (globalAuthData && typeof globalAuthData.websitePrivate === 'boolean') {
+            nextPriv = globalAuthData.websitePrivate;
+        }
+        if (typeof nextPriv === 'boolean') {
+            websitePrivateEnabled = nextPriv;
+            try { localStorage.setItem(WEBSITE_PRIVATE_LS_KEY, websitePrivateEnabled ? 'true' : 'false'); } catch (e) {}
+            if (typeof saveAssetData === 'function') saveAssetData(WEBSITE_PRIVATE_DB_KEY, websitePrivateEnabled).catch(() => {});
+            syncWebsitePrivateToggleUI();
+        }
+
+        if (globalAuthData && globalAuthData.adminPin) {
+            remotePin = String(globalAuthData.adminPin);
+            remotePinVersion = globalAuthData.adminPinVersion ? String(globalAuthData.adminPinVersion) : null;
+        } else if (projectAuthData && projectAuthData.adminPin) {
+            remotePin = String(projectAuthData.adminPin);
+            remotePinVersion = projectAuthData.adminPinVersion ? String(projectAuthData.adminPinVersion) : null;
+        } else {
+            remotePin = null;
+            remotePinVersion = null;
+        }
+
+        if (remotePin) {
+            const pinOverlay = document.getElementById('pin-overlay');
+            if (pinOverlay && pinOverlay.style.display === 'flex' && (pinState.mode === 'setup_1' || pinState.mode === 'setup_2') && !pinState.allowOverwriteExistingPin) {
+                pinState.input = '';
+                pinState.temp = '';
+                configurePinModalUi('unlock', pinState.isSiteGate ? 'Private Website' : 'Enter Global PIN', pinState.isSiteGate ? 'Enter the password to access this website.' : '');
+                updatePinDisplay();
+            }
+        }
+    }
+
+    function tryFinishInitialAuthBoot() {
+        if (!hasLoadedRemoteSync || !hasLoadedGlobalAuth) return;
+        if (slowBootNoticeTimer) {
+            clearTimeout(slowBootNoticeTimer);
+            slowBootNoticeTimer = null;
+        }
+        firebaseSyncState = 'ready';
+        if (!firebaseSyncBootSettled) {
+            firebaseSyncBootSettled = true;
+            evaluatePrivateWebsiteGateOnBoot();
+        } else if (!websitePrivateEnabled && isPrivateSiteLocked) {
+            unlockPrivateWebsiteView(true);
+        }
+        validateActiveAdminSession();
+        if (authSyncReference && (!globalAuthData || !globalAuthData.adminPin) && projectAuthData && projectAuthData.adminPin && isTeacherSessionAuthorized()) {
+            authSyncReference.update({
+                adminPin: String(projectAuthData.adminPin),
+                adminPinVersion: projectAuthData.adminPinVersion ? String(projectAuthData.adminPinVersion) : null,
+                websitePrivate: websitePrivateEnabled,
+                updatedAt: Date.now()
+            }).catch(() => {});
+        }
     }
 
     function setSyncStatus(msg, color) {
@@ -4639,8 +4824,7 @@
         if (syncReference && currentSyncedSafeTitle === safeTitle) return;
         if (syncReference) syncReference.off();
         hasLoadedRemoteSync = false;
-        remotePin = null;
-        remotePinVersion = null;
+        projectAuthData = null;
         currentSyncedSafeTitle = safeTitle;
         syncReference = firebaseDb.ref('hongdou_live/' + safeTitle);
 
@@ -4657,44 +4841,22 @@
         };
 
         syncReference.on('value', (snapshot) => {
-            const isFirstRemoteSnapshot = !hasLoadedRemoteSync;
             hasLoadedRemoteSync = true;
             const data = snapshot.val();
+            projectAuthData = data ? {
+                adminPin: data.adminPin || null,
+                adminPinVersion: data.adminPinVersion || null,
+                websitePrivate: typeof data.websitePrivate === 'boolean' ? data.websitePrivate : undefined
+            } : null;
+            recomputeEffectiveRemoteAuth();
+            tryFinishInitialAuthBoot();
+
             if (!data) {
-                remotePin = null;
-                remotePinVersion = null;
-                if (isFirstRemoteSnapshot && !firebaseSyncBootSettled) {
-                    firebaseSyncBootSettled = true;
-                    evaluatePrivateWebsiteGateOnBoot();
-                }
-                validateActiveAdminSession();
                 flushDeferredGlobalSyncs();
                 return;
             }
 
             isReceivingUpdate = true;
-
-            if (typeof data.websitePrivate === 'boolean') {
-                websitePrivateEnabled = data.websitePrivate;
-                try { localStorage.setItem(WEBSITE_PRIVATE_LS_KEY, websitePrivateEnabled ? 'true' : 'false'); } catch (e) {}
-                if (typeof saveAssetData === 'function') saveAssetData(WEBSITE_PRIVATE_DB_KEY, websitePrivateEnabled).catch(() => {});
-                syncWebsitePrivateToggleUI();
-            }
-
-            if (data.adminPin) {
-                remotePin = String(data.adminPin);
-                remotePinVersion = data.adminPinVersion ? String(data.adminPinVersion) : null;
-            } else {
-                remotePin = null;
-                remotePinVersion = null;
-            }
-            if (isFirstRemoteSnapshot && !firebaseSyncBootSettled) {
-                firebaseSyncBootSettled = true;
-                evaluatePrivateWebsiteGateOnBoot();
-            } else if (!websitePrivateEnabled && isPrivateSiteLocked) {
-                unlockPrivateWebsiteView(true);
-            }
-            validateActiveAdminSession();
 
             // 1. Sync Versions (skip when Local Folder mode is active)
             if (assetSourceMode !== 'local' && data.versions) {
@@ -4741,40 +4903,85 @@
 
             isReceivingUpdate = false;
             flushDeferredGlobalSyncs();
+        }, (err) => {
+            console.warn('Project sync listener error:', err);
+            if (!firebaseSyncBootSettled) {
+                if (slowBootNoticeTimer) { clearTimeout(slowBootNoticeTimer); slowBootNoticeTimer = null; }
+                firebaseSyncState = 'network_error';
+                setSyncStatus('Network Error', '#dc3545');
+                evaluatePrivateWebsiteGateOnBoot();
+            }
         });
     }
 
-    async function startRealtimeSync() {
-        if (typeof firebase === 'undefined') {
-            setSyncStatus('SDK Offline', '#dc3545');
-            return false;
-        }
-        let config;
+    async function fetchFirebaseConfigWithStatus(url, timeoutMs = 9000) {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
         try {
-            const params = new URLSearchParams(window.location.search);
-            if (params.has('databaseURL') && params.has('projectId')) {
-                config = Object.fromEntries(params.entries());
-            } else {
-                let res = await fetch('/__/firebase/init.json').catch(() => null);
-                if (!res || !res.ok) res = await fetch('/firebase-config.json').catch(() => null);
-                if (res && res.ok) {
-                    config = await res.json();
-                } else {
-                    throw new Error('No dynamic config found');
-                }
-            }
+            const res = await fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' });
+            if (res.status === 404) return { status: 'missing' };
+            if (!res.ok) return { status: 'error' };
+            const json = await res.json();
+            if (json && json.databaseURL) return { status: 'ok', config: json };
+            return { status: 'missing' };
         } catch (e) {
+            return { status: 'error' };
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    async function startRealtimeSync() {
+        let config = null;
+        let hadNetworkError = false;
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('databaseURL') && params.has('projectId')) {
+            config = Object.fromEntries(params.entries());
+        }
+
+        if (!config && window.location.protocol !== 'file:') {
+            const r1 = await fetchFirebaseConfigWithStatus('/__/firebase/init.json');
+            if (r1.status === 'ok') {
+                config = r1.config;
+            } else {
+                if (r1.status === 'error') hadNetworkError = true;
+                const r2 = await fetchFirebaseConfigWithStatus('/firebase-config.json');
+                if (r2.status === 'ok') config = r2.config;
+                else if (r2.status === 'error') hadNetworkError = true;
+            }
+        }
+
+        if (!config) {
             const fbInput = document.getElementById('firebase-config');
             const configStr = ((fbInput ? fbInput.value : '') || localStorage.getItem('firebaseConfig') || '').trim();
-            if (!configStr) { setSyncStatus('No Config', '#555'); return false; }
-            let cleanConfig = configStr;
-            if (cleanConfig.includes('=')) cleanConfig = cleanConfig.substring(cleanConfig.indexOf('=') + 1).trim();
-            if (cleanConfig.endsWith(';')) cleanConfig = cleanConfig.slice(0, -1);
-            try {
-                config = new Function('return ' + cleanConfig)();
-            } catch (err) {
-                setSyncStatus('Error', '#dc3545'); return false;
+            if (configStr) {
+                let cleanConfig = configStr;
+                if (cleanConfig.includes('=')) cleanConfig = cleanConfig.substring(cleanConfig.indexOf('=') + 1).trim();
+                if (cleanConfig.endsWith(';')) cleanConfig = cleanConfig.slice(0, -1);
+                try {
+                    config = new Function('return ' + cleanConfig)();
+                } catch (err) {
+                    firebaseSyncState = 'network_error';
+                    setSyncStatus('Error', '#dc3545');
+                    return false;
+                }
+            } else {
+                if (hadNetworkError || (window.location.protocol !== 'file:' && typeof firebase === 'undefined')) {
+                    firebaseSyncState = 'network_error';
+                    setSyncStatus('Network Error', '#dc3545');
+                } else {
+                    firebaseSyncState = 'no_config';
+                    setSyncStatus('No Config', '#555');
+                }
+                return false;
             }
+        }
+
+        if (typeof firebase === 'undefined') {
+            firebaseSyncState = 'network_error';
+            setSyncStatus('SDK Offline', '#dc3545');
+            return false;
         }
 
         try {
@@ -4782,11 +4989,18 @@
 
             clearBridgeSubscriptions();
             if (syncReference) syncReference.off();
+            if (authSyncReference) authSyncReference.off();
             if (skillsSyncReference) skillsSyncReference.off();
             if (prefsSyncReference) prefsSyncReference.off();
+            if (slowBootNoticeTimer) { clearTimeout(slowBootNoticeTimer); slowBootNoticeTimer = null; }
+
+            firebaseSyncState = 'connecting';
             hasLoadedRemoteSync = false;
+            hasLoadedGlobalAuth = false;
             hasLoadedGlobalSkills = false;
             hasLoadedGlobalPrefs = false;
+            globalAuthData = null;
+            projectAuthData = null;
             currentSyncedSafeTitle = null;
 
             if (firebase.apps.length) await firebase.app().delete();
@@ -4801,10 +5015,40 @@
             const appTitle = titleEl.value.trim() || 'untitled-project';
             const safeTitle = appTitle.replace(/[^a-zA-Z0-9]/g, '_');
 
+            authSyncReference = firebaseDb.ref('hongdou_global/auth');
             skillsSyncReference = firebaseDb.ref('hongdou_global/skills');
             prefsSyncReference = firebaseDb.ref('hongdou_global/preferences');
 
-            setSyncStatus('Connected', '#28a745');
+            setSyncStatus('Connecting...', '#e67e22');
+
+            authSyncReference.on('value', (snap) => {
+                hasLoadedGlobalAuth = true;
+                const val = snap.val();
+                globalAuthData = val && typeof val === 'object' ? {
+                    adminPin: val.adminPin || null,
+                    adminPinVersion: val.adminPinVersion || null,
+                    websitePrivate: typeof val.websitePrivate === 'boolean' ? val.websitePrivate : undefined
+                } : null;
+                recomputeEffectiveRemoteAuth();
+                tryFinishInitialAuthBoot();
+                setSyncStatus('Connected', '#28a745');
+            }, (err) => {
+                const msg = String(err?.code || err?.message || '');
+                if (/permission_denied/i.test(msg)) {
+                    hasLoadedGlobalAuth = true;
+                    globalAuthData = null;
+                    recomputeEffectiveRemoteAuth();
+                    tryFinishInitialAuthBoot();
+                } else {
+                    console.warn('Global auth sync error:', err);
+                    if (!firebaseSyncBootSettled) {
+                        if (slowBootNoticeTimer) { clearTimeout(slowBootNoticeTimer); slowBootNoticeTimer = null; }
+                        firebaseSyncState = 'network_error';
+                        setSyncStatus('Network Error', '#dc3545');
+                        evaluatePrivateWebsiteGateOnBoot();
+                    }
+                }
+            });
 
             window._globalSkillsNodeHasData = false;
             skillsSyncReference.on('value', (snap) => {
@@ -4822,16 +5066,16 @@
             });
 
             bindProjectSyncRef(safeTitle);
-            setTimeout(() => {
-                if (!firebaseSyncBootSettled) {
-                    firebaseSyncBootSettled = true;
-                    evaluatePrivateWebsiteGateOnBoot();
+            slowBootNoticeTimer = setTimeout(() => {
+                if (!firebaseSyncBootSettled && firebaseSyncState === 'connecting') {
+                    updatePrivateGateOverlay('Slow internet connection — still verifying access with server...', true);
                 }
-            }, 3500);
+            }, 4000);
             return true;
 
         } catch (e) {
             console.error(e);
+            firebaseSyncState = 'network_error';
             setSyncStatus('Error', '#dc3545');
             return false;
         }

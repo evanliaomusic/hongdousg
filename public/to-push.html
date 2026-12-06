@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HongDou | 🇸🇬 红豆 v2.3.31 -->
+<!-- HongDou | 🇸🇬 红豆 v2.3.32 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -5908,14 +5908,21 @@
                 skillsMeta = { ...skillsMeta, ...remoteMeta };
                 skillsChanged = true;
             }
-            if (remoteTime) {
+            if (!remoteMeta || !remoteMeta.starterGraphLinkedV2) {
+                skillsMeta.starterGraphLinkedV2 = false;
+            }
+            const migratedRemoteLinks = typeof migrateStarterGraphLinks === 'function' ? migrateStarterGraphLinks() : false;
+            if (remoteTime && !migratedRemoteLinks) {
                 skillsMeta.repoUpdatedAt = Math.max(Number(skillsMeta.repoUpdatedAt || 0), remoteTime);
             }
             skillsMeta.hasLocalUserChanges = true;
-            if (skillsChanged) {
-                if (typeof saveSkillsState === 'function') saveSkillsState(true, true, true);
+            if (skillsChanged || migratedRemoteLinks) {
+                if (typeof saveSkillsState === 'function') saveSkillsState(true, !migratedRemoteLinks, true);
                 if (typeof updateActiveSkillsBadge === 'function') updateActiveSkillsBadge();
                 if (typeof refreshSkillsHubUI === 'function') refreshSkillsHubUI();
+                if (migratedRemoteLinks && typeof isTeacherSessionAuthorized === 'function' && isTeacherSessionAuthorized()) {
+                    broadcastSkillsChange(250);
+                }
             }
         } catch (err) {
             console.warn('Skills realtime sync parse warning:', err);
@@ -13356,6 +13363,42 @@ fishMaterial.onBeforeCompile = (shader) => {
         }
     }
 
+    function migrateStarterGraphLinks() {
+        let migratedStarterLinks = false;
+        if (!skillsMeta.starterGraphLinkedV2) {
+            if (!skillsMeta.categories) skillsMeta.categories = {};
+            Object.entries(STARTER_SKILLS).forEach(([fname, content]) => {
+                const trimmed = content.trim() + '\n';
+                const existing = skillsRepo[fname];
+                if (!existing || !existing.content || existing.content.includes('[[')) return;
+                if (fname === PERSONAL_SKILL_FILE) {
+                    if (existing.content.includes('(Auto-learned as you')) {
+                        skillsRepo[fname] = { filename: fname, content: trimmed, updatedAt: Date.now() };
+                        migratedStarterLinks = true;
+                    } else {
+                        const relMatch = trimmed.match(/## Related Entries[\s\S]*$/);
+                        if (relMatch) {
+                            skillsRepo[fname] = {
+                                filename: fname,
+                                content: existing.content.trimEnd() + '\n\n' + relMatch[0].trim() + '\n',
+                                updatedAt: Date.now()
+                            };
+                            migratedStarterLinks = true;
+                        }
+                    }
+                    return;
+                }
+                skillsRepo[fname] = { filename: fname, content: trimmed, updatedAt: Date.now() };
+                const fm = parseSkillFrontmatter(content);
+                if (fm.category) skillsMeta.categories[fname] = fm.category;
+                migratedStarterLinks = true;
+            });
+            skillsMeta.starterGraphLinkedV1 = true;
+            skillsMeta.starterGraphLinkedV2 = true;
+        }
+        return migratedStarterLinks;
+    }
+
     function seedStarterSkillsIfEmpty() {
         if (Object.keys(skillsRepo).length > 0) return;
         const now = Date.now();
@@ -13452,36 +13495,7 @@ fishMaterial.onBeforeCompile = (shader) => {
             }
             if (!alreadySeeded) skillsMeta.seededStarters.push(fname);
         });
-        let migratedStarterLinks = false;
-        if (!skillsMeta.starterGraphLinkedV1) {
-            Object.entries(STARTER_SKILLS).forEach(([fname, content]) => {
-                const trimmed = content.trim() + '\n';
-                const existing = skillsRepo[fname];
-                if (!existing || !existing.content || existing.content.includes('[[')) return;
-                if (fname === PERSONAL_SKILL_FILE) {
-                    if (existing.content.includes('(Auto-learned as you')) {
-                        skillsRepo[fname] = { filename: fname, content: trimmed, updatedAt: Date.now() };
-                        migratedStarterLinks = true;
-                    } else {
-                        const relMatch = trimmed.match(/## Related Entries[\s\S]*$/);
-                        if (relMatch) {
-                            skillsRepo[fname] = {
-                                filename: fname,
-                                content: existing.content.trimEnd() + '\n\n' + relMatch[0].trim() + '\n',
-                                updatedAt: Date.now()
-                            };
-                            migratedStarterLinks = true;
-                        }
-                    }
-                    return;
-                }
-                skillsRepo[fname] = { filename: fname, content: trimmed, updatedAt: Date.now() };
-                const fm = parseSkillFrontmatter(content);
-                if (fm.category) skillsMeta.categories[fname] = fm.category;
-                migratedStarterLinks = true;
-            });
-            skillsMeta.starterGraphLinkedV1 = true;
-        }
+        const migratedStarterLinks = migrateStarterGraphLinks();
         if (!skillsRepo['skill_creator_and_optimizer.md']) {
             skillsRepo['skill_creator_and_optimizer.md'] = {
                 filename: 'skill_creator_and_optimizer.md',
